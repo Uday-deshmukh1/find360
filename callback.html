@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="style.css"/>
     <script src="supabase-js.js"></script>
-    <script src="supabase-config.js?v=6"></script>
+    <script src="supabase-config.js?v=7"></script>
     <style>
         .cb-page { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg); padding: 24px; position: relative; overflow: hidden; }
         .cb-card { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; max-width: 340px; }
@@ -57,33 +57,10 @@
                 const user = session.user;
                 statusEl.textContent = 'Setting up your account...';
 
-                let { data: rec } = await supabase
-                    .from('users')
-                    .select('id, role, banned')
-                    .eq('id', user.id)
-                    .maybeSingle();
+                const { data: rec, error } = await supabase.from('users').select('id, role, banned').eq('id', user.id).maybeSingle();
+                if (error || !rec) { showError(error?.message || 'Account profile is unavailable. Please sign in again.'); return; }
 
-                if (!rec) {
-                    const { error: insertError } = await supabase
-                        .from('users')
-                        .insert({
-                            id: user.id,
-                            name: user.user_metadata?.full_name || user.user_metadata?.name || 'User',
-                            email: user.email,
-                            profile_photo_url: user.user_metadata?.avatar_url || user.user_metadata?.picture || '',
-                            created_at: new Date().toISOString()
-                        });
-                    if (insertError) {
-                        console.error('Profile insert error:', insertError);
-                    }
-                    rec = await supabase
-                        .from('users')
-                        .select('role, banned')
-                        .eq('id', user.id)
-                        .maybeSingle();
-                }
-
-                const r = rec?.data || rec;
+                        const r = rec?.data || rec;
                 const role = r?.role || 'user';
 
                 if (r?.banned) {

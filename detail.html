@@ -122,7 +122,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="supabase-js.js"></script>
-    <script src="supabase-config.js?v=6"></script>
+    <script src="supabase-config.js?v=7"></script>
 </head>
 <body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen">
     <header class="fixed top-0 w-full z-50 pt-safe bg-surface-dim/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.25)]">
@@ -173,25 +173,7 @@
     </aside>
 
     <script>
-        const DEMO = [
-            { id: 'demo-rent-1', title: 'Spacious 2BHK Apartment for Rent', price: 25000, property_type: 'Rent', bhk: '2 BHK', location: 'Navsari, Amaravati', description: 'Discover effortless luxury in this meticulously furnished 2BHK flat set inside a prestigious gated enclave in Navsari, Amaravati. Featuring contemporary teak woodwork, 55-inch smart TV, premium L-shaped sofa, orthotic spring mattresses, water purifier, modular kitchen with chimney, and energy-efficient inverter air conditioners in both bedrooms. Enjoy high floor cross-ventilation, expansive balcony cityscapes, and an effortless walk to the nearest metro corridor.', image_urls: ['pic/rent/a1.jpeg', 'pic/rent/a2.jpeg', 'pic/rent/a3.jpeg', 'pic/rent/a4.jpeg', 'pic/rent/a5.jpeg', 'pic/rent/a6.jpeg'], verified: true, owner_name: 'Rajesh Kumar', owner_email: 'rajesh.kumar@email.com', owner_mobile: '+91 9876543210', amenities: ['Covered Car Parking', '24/7 Security & CCTV', '100% Power Backup', 'High-Speed Wi-Fi', 'Dual Split ACs', 'Fridge & Chimney', 'Gym & Clubhouse', 'Swimming Pool', 'High-Speed Elevators'] },
-            { id: 'demo-rent-2', title: 'Furnished 1BHK for Singles', price: 12000, property_type: 'Rent', bhk: '1 BHK', location: 'Gadge Nagar, Amaravati', description: 'Compact 1BHK in Gadge Nagar, fully furnished with bed, sofa, wardrobe, AC. Ideal for working professionals. 2 min walk to Gadge Nagar bus stop. Monthly maintenance included.', image_urls: ['pic/rent/b1.jpg', 'pic/rent/b2.jpg', 'pic/rent/b3.jpg', 'pic/rent/b4.jpg'], verified: true, owner_name: 'Kavitha Patil', owner_email: 'kavitha.p@email.com', owner_mobile: '+91 9876511111', amenities: ['Furnished', 'AC', 'WiFi', 'Near Bus Stop', 'Water Included', 'Maintenance Included'] },
-            { id: 'demo-rent-3', title: 'Premium 3BHK Family Home', price: 35000, property_type: 'Rent', bhk: '3 BHK', location: 'VMV Road, Amaravati', description: 'Spacious 3BHK on VMV Road with master bedroom ensuite, modular kitchen, dining area, two balconies. Covered car parking for 2 cars. Near Apollo Hospital and VMV shopping complex.', image_urls: ['pic/rent/c1.jpg', 'pic/rent/c2.jpg', 'pic/rent/c3.jpg'], verified: true, owner_name: 'Srinivas Goud', owner_email: 'srinivas.g@email.com', owner_mobile: '+91 9876522222', amenities: ['2 Car Parking', 'Modular Kitchen', '2 Balconies', 'Near Hospital', 'Near Shopping', '24/7 Water'] },
-            { id: 'demo-rent-4', title: 'Modern 2BHK near Capital', price: 22000, property_type: 'Rent', bhk: '2 BHK', location: 'Tadepalli, Amaravati', description: 'Newly constructed 2BHK in Tadepalli with modern fittings, east-facing, good ventilation. Near Amaravati capital secretariat. Ideal for government employees.', image_urls: ['pic/rent/d1.jpg', 'pic/rent/d2.jpg'], verified: true, owner_name: 'Lakshmi Devi', owner_email: 'lakshmi.d@email.com', owner_mobile: '+91 9876533333', amenities: ['East Facing', 'New Construction', 'Near Secretariat', 'Good Ventilation', 'Covered Parking'] },
-            { id: 'demo-rent-5', title: 'Cozy Studio for Students', price: 8000, property_type: 'Rent', bhk: 'Studio', location: 'Thullur, Amaravati', description: 'Affordable studio apartment in Thullur near Amaravati university campus. Furnished with bed, desk, wardrobe, kitchenette. WiFi included. Perfect for students.', image_urls: ['pic/rent/e.jpg'], verified: true, owner_name: 'Ravi Teja', owner_email: 'ravi.teja@email.com', owner_mobile: '+91 9876544444', amenities: ['Fully Furnished', 'WiFi Included', 'Near University', 'Kitchenette', 'Affordable'] },
-            { id: 'demo-rent-6', title: 'Luxury 2BHK with Terrace', price: 28000, property_type: 'Rent', bhk: '2 BHK', location: 'Katora, Amaravati', description: 'Premium 2BHK in Katora with private terrace, modular kitchen, premium fittings. Close to Amaravati bypass road. Ideal for families who enjoy outdoor space.', image_urls: ['pic/rent/f.jpg', 'pic/rent/g.jpg'], verified: true, owner_name: 'Divya Sharma', owner_email: 'divya.s@email.com', owner_mobile: '+91 9876555555', amenities: ['Private Terrace', 'Modular Kitchen', 'Near Bypass Road', 'Premium Fittings', 'Good Connectivity'] },
-            { id: 'demo-rent-7', title: 'Spacious 3BHK Independent Floor', price: 30000, property_type: 'Rent', bhk: '3 BHK', location: 'Mangalagiri, Amaravati', description: 'Independent floor in Mangalagiri with 3BHK, open terrace, car parking. Near Mangalagiri temple and bus stand. Quiet residential area with good connectivity.', image_urls: ['pic/rent/h.jpg', 'pic/rent/i.jpg', 'pic/rent/j.jpg'], verified: true, owner_name: 'Prasad Reddy', owner_email: 'prasad.r@email.com', owner_mobile: '+91 9876566666', amenities: ['Independent Floor', 'Open Terrace', 'Car Parking', 'Near Temple', 'Quiet Area'] },
-            { id: 'demo-rent-8', title: '1BHK near Railway Station', price: 10000, property_type: 'Rent', bhk: '1 BHK', location: 'Amaravati Railway Station', description: 'Affordable 1BHK walking distance from Amaravati railway station. Semi-furnished with basic fittings. Ideal for daily commuters. Water and electricity bill included.', image_urls: ['pic/rent/k.jpg', 'pic/rent/l.jpg'], verified: true, owner_name: 'Manoj Kumar', owner_email: 'manoj.k@email.com', owner_mobile: '+91 9876577777', amenities: ['Near Railway Station', 'Semi Furnished', 'Bills Included', 'Basic Fittings', 'Commuter Friendly'] },
-            { id: 'demo-rent-9', title: 'Premium 2BHK in Gated Community', price: 32000, property_type: 'Rent', bhk: '2 BHK', location: 'Rathi Nagar, Amaravati', description: '2BHK in premium gated community in Rathi Nagar with swimming pool, gym, clubhouse access. Fully furnished with branded appliances. 24/7 security and power backup.', image_urls: ['pic/rent/m.jpg', 'pic/rent/n.jpg', 'pic/rent/o.jpg'], verified: true, owner_name: 'Swapna Nair', owner_email: 'swapna.n@email.com', owner_mobile: '+91 9876588888', amenities: ['Gated Community', 'Swimming Pool', 'Gym', 'Clubhouse', 'Fully Furnished', '24/7 Security'] },
-            { id: 'demo-buy-1', title: 'Premium 3BHK Flat for Sale', price: 8500000, property_type: 'Buy', bhk: '3 BHK', location: 'Gadge Nagar, Amaravati', description: 'East-facing premium flat in Gadge Nagar with high ceiling, Italian marble flooring, premium sanitary fittings. Near Gadge Nagar police station and Amaravati central market. Spacious living room, modular kitchen with chimney, master bedroom with attached bathroom and balcony.', image_urls: ['pic/buy/a1.jpeg', 'pic/buy/a2.jpeg', 'pic/buy/a3.jpeg'], verified: true, owner_name: 'Priya Sharma', owner_email: 'priya.sharma@email.com', owner_mobile: '+91 9123456789', amenities: ['Covered Car Parking', '24/7 Security', 'Power Backup', 'Modular Kitchen', 'False Ceiling', 'Balcony', 'High-Speed Elevator', 'Children Play Area'] },
-            { id: 'demo-buy-2', title: 'Elegant 2BHK Flat for Sale', price: 5200000, property_type: 'Buy', bhk: '2 BHK', location: 'VMV Road, Amaravati', description: 'Well-designed 2BHK on main VMV Road with lift facility, covered car parking, children play area. 5 min drive to Amaravati railway station. Vitrified tile flooring, western style bathroom, UPVC windows. Ideal for first-time home buyers.', image_urls: ['pic/buy/b1.jpeg', 'pic/buy/b2.jpeg'], verified: true, owner_name: 'Amit Patil', owner_email: 'amit.patil@email.com', owner_mobile: '+91 9988776655', amenities: ['Covered Parking', 'Lift', '24/7 Water Supply', 'Security', 'Near Railway Station', 'Near School', 'Near Hospital'] },
-            { id: 'demo-buy-3', title: 'Residential Plot in Developing Area', price: 3500000, property_type: 'Buy', bhk: 'Plot', location: 'Rathi Nagar, Amaravati', description: '1200 sq ft east-facing plot in Rathi Nagar with clear title, CRDA approved layout. 200ft road frontage, electricity and water connection available. Minutes from Amaravati capital city corridor. Ideal for independent house construction.', image_urls: ['pic/buy/land 1.jpeg', 'pic/buy/land2.jpeg'], verified: true, owner_name: 'Sneha Deshmukh', owner_email: 'sneha.d@email.com', owner_mobile: '+91 9012345678', amenities: ['CRDA Approved', 'Clear Title', '200ft Road', 'Electricity', 'Water Connection', 'Near Capital Corridor'] },
-            { id: 'demo-buy-4', title: 'Luxurious 4BHK Independent House', price: 12500000, property_type: 'Buy', bhk: '4 BHK', location: 'Katora, Amaravati', description: 'Spacious 4BHK independent house in Katora with double-height living room, Italian marble, private garden, servant quarter. Corner plot with 3-side open. Near Katora temple and Amaravati bypass road.', image_urls: ['pic/buy/c1.jpg', 'pic/buy/c2.jpg', 'pic/buy/c3.jpg', 'pic/buy/c4.jpg', 'pic/buy/c5.jpg', 'pic/buy/c6.jpg'], verified: true, owner_name: 'Vikram Rao', owner_email: 'vikram.rao@email.com', owner_mobile: '+91 9876512345', amenities: ['Private Garden', 'Servant Quarter', 'Italian Marble', 'Double Height Ceiling', '3-Side Open', 'Corner Plot', 'Bore Well', 'Compound Wall'] },
-            { id: 'demo-buy-5', title: 'Modern Villa with Swimming Pool', price: 18000000, property_type: 'Buy', bhk: 'Villa', location: 'Tadepalli, Amaravati', description: 'Premium villa in Tadepalli gated community with private swimming pool, landscaped garden, modular kitchen, home theatre. 24/7 security, clubhouse access. 10 min from Amaravati capital city.', image_urls: ['pic/buy/d1.jpg', 'pic/buy/d2.jpg', 'pic/buy/d3.jpg', 'pic/buy/d4.jpg', 'pic/buy/d5.jpg', 'pic/buy/d6.jpg', 'pic/buy/d7.jpg'], verified: true, owner_name: 'Meera Reddy', owner_email: 'meera.reddy@email.com', owner_mobile: '+91 9123498765', amenities: ['Private Swimming Pool', 'Home Theatre', 'Landscaped Garden', 'Clubhouse', 'Gated Community', '24/7 Security', 'Modular Kitchen', ' servant Quarter'] },
-            { id: 'demo-buy-6', title: 'Compact 1BHK for Young Professionals', price: 2800000, property_type: 'Buy', bhk: '1 BHK', location: 'Amaravati Capital Zone', description: 'Smart 1BHK apartment in Amaravati Capital Zone, ideal for working professionals. Furnished with modular kitchen, AC, washing machine. Walking distance to secretariat and government offices.', image_urls: ['pic/buy/e1.jpg', 'pic/buy/e2.jpg', 'pic/buy/e3.jpg'], verified: true, owner_name: 'Karthik Nair', owner_email: 'karthik.nair@email.com', owner_mobile: '+91 9988712345', amenities: ['Furnished', 'Modular Kitchen', 'AC', 'Washing Machine', 'Near Secretariat', 'Metro Access', 'Security'] },
-            { id: 'demo-buy-7', title: 'Studio Apartment near Amaravati Hub', price: 1800000, property_type: 'Buy', bhk: 'Studio', location: 'Thullur, Amaravati', description: 'Compact studio apartment in Thullur near Amaravati metro hub. Fully furnished with bed, sofa, kitchenette, attached bathroom. Ideal investment property with high rental yield.', image_urls: ['pic/buy/f1.jpg', 'pic/buy/f2.jpg'], verified: true, owner_name: 'Anjali Menon', owner_email: 'anjali.menon@email.com', owner_mobile: '+91 9012398765', amenities: ['Fully Furnished', 'Kitchenette', 'Near Metro', 'High Rental Yield', 'Investment Ready'] },
-            { id: 'demo-buy-8', title: 'Farmhouse with Agricultural Land', price: 4500000, property_type: 'Buy', bhk: 'Farmhouse', location: 'Mangalagiri, Amaravati', description: '2 acre farmhouse with 2BHK constructed house in Mangalagiri. Bore well, drip irrigation, coconut and banana plantation. 15 min from Amaravati, perfect weekend retreat or investment.', image_urls: ['pic/buy/g1.jpg', 'pic/buy/g2.jpg'], verified: true, owner_name: 'Suresh Babu', owner_email: 'suresh.babu@email.com', owner_mobile: '+91 9876598765', amenities: ['2 Acres Land', 'Bore Well', 'Drip Irrigation', 'Plantation', 'Constructed House', 'Weekend Retreat'] }
-        ];
+        const DEMO = [];
 
         function formatPrice(n) {
             if (n >= 10000000) return '₹' + (n / 10000000).toFixed(2).replace(/\.?0+$/, '') + ' Cr';
@@ -226,6 +208,7 @@
 
         function renderDetail(p) {
             document.title = 'Find 360 - ' + p.title;
+            if (p.is_sample) p = {...p, owner_name: 'Sample listing — contact information not confirmed', owner_email: '', owner_mobile: '', alt_mobile: ''};
             const imgs = p.image_urls || [];
             totalSlides = imgs.length;
             currentSlide = 0;
@@ -452,102 +435,26 @@
             btn.textContent = descExpanded ? 'Show less' : 'Read full description';
         }
 
-        function toggleFav() {
+        async function toggleFav() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) { window.location.href = 'login.html'; return; }
+            const id = new URLSearchParams(location.search).get('id');
+            const { data, error } = await supabase.from('likes').select('id').eq('user_id', session.user.id).eq('property_id', id);
+            if (error) { alert(error.message); return; }
+            const result = data.length
+                ? await supabase.from('likes').delete().eq('user_id', session.user.id).eq('property_id', id)
+                : await supabase.from('likes').insert({user_id:session.user.id, property_id:id});
+            if (result.error) { alert(result.error.message); return; }
             const icon = document.getElementById('favIcon');
-            const isFav = icon.textContent === 'favorite';
-            icon.textContent = isFav ? 'favorite_border' : 'favorite';
-            icon.style.fontVariationSettings = isFav ? "'FILL' 0" : "'FILL' 1";
+            icon.textContent = data.length ? 'favorite_border' : 'favorite';
+            icon.style.fontVariationSettings = data.length ? "'FILL' 0" : "'FILL' 1";
         }
 
-        let selectedPlan = null;
+                let selectedPlan = null;
 
-        function openSubModal() {
-            selectedPlan = null;
-            const overlay = document.createElement('div');
-            overlay.className = 'pay-overlay';
-            overlay.id = 'gw-overlay';
-            overlay.innerHTML = `
-                <div class="pay-box" style="max-width:440px;">
-                    <button class="pay-close" onclick="closeGateway()"><span class="material-symbols-outlined">close</span></button>
-                    <div id="step-plans">
-                        <div class="pay-head">
-                            <span class="material-symbols-outlined pay-head-icon">workspace_premium</span>
-                            <h2>Choose a Plan</h2>
-                            <p>Subscribe to view owner contact details</p>
-                        </div>
-                        <div style="display:flex;flex-direction:column;gap:12px;">
-                            <div class="plan-option" onclick="pickPlan('pro','199')" style="background:rgba(255,255,255,0.03);border:2px solid #222c44;border-radius:14px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:0.2s;" onmouseover="this.style.borderColor='#3b82f6'" onmouseout="this.style.borderColor='#222c44'">
-                                <div style="width:44px;height:44px;border-radius:10px;background:rgba(59,130,246,0.15);display:grid;place-items:center;"><span class="material-symbols-outlined" style="color:#3b82f6;font-size:24px;">military_tech</span></div>
-                                <div style="flex:1;"><div style="font-size:16px;font-weight:700;color:#e2e8f0;">Pro</div><div style="font-size:12px;color:#94a3b8;">View owner email</div></div>
-                                <div style="font-size:18px;font-weight:800;color:#3b82f6;">₹199<span style="font-size:11px;color:#94a3b8;font-weight:500;">/mo</span></div>
-                            </div>
-                            <div class="plan-option" onclick="pickPlan('max','499')" style="background:rgba(255,255,255,0.03);border:2px solid #f59e0b;border-radius:14px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:0.2s;position:relative;">
-                                <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#f59e0b,#d97706);color:#422006;font-size:10px;font-weight:700;padding:3px 12px;border-radius:9999px;">Most Popular</div>
-                                <div style="width:44px;height:44px;border-radius:10px;background:rgba(245,158,11,0.15);display:grid;place-items:center;"><span class="material-symbols-outlined" style="color:#f59e0b;font-size:24px;">emoji_events</span></div>
-                                <div style="flex:1;"><div style="font-size:16px;font-weight:700;color:#e2e8f0;">Max</div><div style="font-size:12px;color:#94a3b8;">View email + mobile</div></div>
-                                <div style="font-size:18px;font-weight:800;color:#f59e0b;">₹499<span style="font-size:11px;color:#94a3b8;font-weight:500;">/mo</span></div>
-                            </div>
-                            <div class="plan-option" onclick="pickPlan('promax','999')" style="background:rgba(255,255,255,0.03);border:2px solid #222c44;border-radius:14px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:0.2s;" onmouseover="this.style.borderColor='#a855f7'" onmouseout="this.style.borderColor='#222c44'">
-                                <div style="width:44px;height:44px;border-radius:10px;background:rgba(168,85,247,0.15);display:grid;place-items:center;"><span class="material-symbols-outlined" style="color:#a855f7;font-size:24px;">diamond</span></div>
-                                <div style="flex:1;"><div style="font-size:16px;font-weight:700;color:#e2e8f0;">Pro Max</div><div style="font-size:12px;color:#94a3b8;">Unlimited access</div></div>
-                                <div style="font-size:18px;font-weight:800;color:#a855f7;">₹999<span style="font-size:11px;color:#94a3b8;font-weight:500;">/mo</span></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="step-payment" style="display:none;">
-                        <div class="pay-head">
-                            <span class="material-symbols-outlined pay-head-icon">payment</span>
-                            <h2 id="pay-title">Pay for Pro</h2>
-                            <p>Choose payment method</p>
-                        </div>
-                        <div class="pay-grid" id="gw-methods">
-                            <button class="pay-method" onclick="startGW('paytm')"><div class="pay-logo-box"><svg viewBox="0 0 48 48" width="40" height="40"><rect width="48" height="48" rx="8" fill="#002970"/><text x="24" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff" font-family="Arial">₹</text></svg></div><span>Paytm</span></button>
-                            <button class="pay-method" onclick="startGW('phonepe')"><div class="pay-logo-box"><svg viewBox="0 0 48 48" width="40" height="40"><rect width="48" height="48" rx="8" fill="#5f259f"/><text x="24" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff" font-family="Arial">₹</text></svg></div><span>PhonePe</span></button>
-                            <button class="pay-method" onclick="startGW('gpay')"><div class="pay-logo-box"><svg viewBox="0 0 48 48" width="40" height="40"><rect width="48" height="48" rx="8" fill="#fff" stroke="#ddd" stroke-width="1"/><text x="24" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#4285f4" font-family="Arial">G</text></svg></div><span>Google Pay</span></button>
-                            <button class="pay-method" onclick="startGW('crypto')"><div class="pay-logo-box"><svg viewBox="0 0 48 48" width="40" height="40"><circle cx="24" cy="24" r="24" fill="#f7931a"/><text x="24" y="31" text-anchor="middle" font-size="22" font-weight="bold" fill="#fff" font-family="Arial">₿</text></svg></div><span>Bitcoin</span></button>
-                        </div>
-                        <button onclick="backToPlans()" style="width:100%;margin-top:12px;padding:10px;border-radius:10px;border:1px solid #222c44;background:transparent;color:#94a3b8;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;"><span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span>Back to plans</button>
-                        <div class="gw-loading" id="gw-loading" style="display:none;"><div class="gw-spinner"></div><h3 id="gw-status">Processing...</h3><p id="gw-sub">Please wait</p></div>
-                        <div class="gw-success" id="gw-success" style="display:none;"></div>
-                    </div>
-                </div>`;
-            document.body.appendChild(overlay);
-        }
+        function openSubModal() { window.location.href = 'property.html?id=' + encodeURIComponent(new URLSearchParams(location.search).get('id')); }
 
-        function pickPlan(name, price) {
-            selectedPlan = name;
-            const names = { pro: 'Pro', max: 'Max', promax: 'Pro Max' };
-            document.getElementById('step-plans').style.display = 'none';
-            document.getElementById('step-payment').style.display = 'block';
-            document.getElementById('pay-title').textContent = 'Pay for ' + names[name] + ' - ₹' + price;
-        }
-
-        function backToPlans() {
-            document.getElementById('step-plans').style.display = 'block';
-            document.getElementById('step-payment').style.display = 'none';
-        }
-
-        function startGW(method) {
-            const names = { pro: 'Pro', max: 'Max', promax: 'Pro Max' };
-            const prices = { pro: '199', max: '499', promax: '999' };
-            document.getElementById('gw-methods').style.display = 'none';
-            document.getElementById('gw-loading').style.display = 'block';
-            const msgs = [{ t: 'Connecting to ' + method + '...', s: 'Secure connection' }, { t: 'Verifying payment of ₹' + prices[selectedPlan], s: 'Please wait' }, { t: 'Processing...', s: 'Almost done' }];
-            let i = 0;
-            const iv = setInterval(() => {
-                if (i < msgs.length) { document.getElementById('gw-status').textContent = msgs[i].t; document.getElementById('gw-sub').textContent = msgs[i].s; i++; }
-                else {
-                    clearInterval(iv);
-                    document.getElementById('gw-loading').style.display = 'none';
-                    document.getElementById('gw-success').style.display = 'block';
-                    document.getElementById('gw-success').innerHTML = '<div class="gw-check" style="color:#f43f5e;"><span class="material-symbols-outlined">error</span></div><h3 style="color:#f43f5e;">Payment Failed!</h3><p>Something went wrong. Please try again.</p><button class="pay-confirm-btn" onclick="closeGateway()" style="background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;">Try Again</button>';
-                }
-            }, 1500);
-        }
-
-        function closeGateway() { const el = document.getElementById('gw-overlay'); if (el) el.remove(); }
-
-        function shareProperty() {
+                function shareProperty() {
             const url = window.location.href;
             const title = document.title;
             if (navigator.share) {

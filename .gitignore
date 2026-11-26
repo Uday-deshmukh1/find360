@@ -1,0 +1,19 @@
+data/
+node_modules/
+.env
+.env.*
+*.log
+
+# Local-only leftovers. The site is static HTML on GitHub Pages talking to
+# Supabase; there is no application server to ship.
+server.mjs
+auth-google.mjs
+client.js
+Dockerfile
+.dockerignore
+package-lock.json
+GOOGLE_SETUP.md
+LAUNCH_READINESS.md
+scripts/
+tests/
+seed/

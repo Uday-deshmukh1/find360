@@ -11,7 +11,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="style.css"/>
     <script src="supabase-js.js"></script>
-    <script src="supabase-config.js?v=6"></script>
+    <script src="supabase-config.js?v=7"></script>
+    <script src="helpers.js"></script>
 </head>
 <body>
     <div class="admin">
@@ -159,13 +160,12 @@
                 <div class="form-row">
                     <div class="field">
                         <label for="f-price">Price (₹)</label>
-                        <input class="input" id="f-price" type="number" min="0" step="10000" placeholder="8500000" required/>
+                        <input class="input" id="f-price" type="number" min="0" step="1" placeholder="8500000" required/>
                     </div>
                     <div class="field">
                         <label for="f-type">Type</label>
                         <select class="input" id="f-type" required>
                             <option value="Rent">Rent</option>
-                            <option value="Sell">Sell</option>
                             <option value="Buy">Buy</option>
                         </select>
                     </div>
@@ -195,6 +195,10 @@
                     <div class="upload-preview" id="upload-preview"></div>
                     <textarea class="input" id="f-images" placeholder="Or paste image URLs, comma separated" style="min-height:64px;"></textarea>
                 </div>
+                <div class="field"><label for="f-owner-name">Owner name</label><input class="input" id="f-owner-name"/></div>
+                <div class="field"><label for="f-owner-email">Contact email</label><input class="input" id="f-owner-email" type="email"/></div>
+                <div class="field"><label for="f-owner-mobile">Contact phone</label><input class="input" id="f-owner-mobile" type="tel"/></div>
+                <label class="switch" id="sample-control"><input type="checkbox" id="f-sample"/><span class="track"></span><span>Sample listing — not available for enquiries</span></label>
                 <label class="switch">
                     <input type="checkbox" id="f-verified"/>
                     <span class="track"></span>
@@ -247,17 +251,9 @@
             e.target.value = '';
         });
 
-        async function uploadToCloudinary(file) {
-            const fd = new FormData();
-            fd.append('file', file);
-            fd.append('upload_preset', UPLOAD_PRESET);
-            const res = await fetch('https://api.cloudinary.com/v1_1/' + CLOUD_NAME + '/image/upload', { method: 'POST', body: fd });
-            if (!res.ok) throw new Error('Upload failed (' + res.status + ')');
-            const data = await res.json();
-            return data.secure_url;
-        }
+        async function uploadToCloudinary(file) { return uploadPhoto(file); }
 
-        function addImageUrl(url) {
+                function addImageUrl(url) {
             const box = $('f-images');
             const cur = box.value.split(',').map(s => s.trim()).filter(Boolean);
             cur.push(url);
@@ -323,7 +319,7 @@
             loadStats();
             loadRecent();
             loadProperties();
-            loadUsers();
+            if (role === 'admin') loadUsers();
             setupSearches();
         });
 
@@ -341,6 +337,7 @@
             $('recent-title').textContent = isAdmin ? 'Recent listings' : 'My recent listings';
             $('users-sub').textContent = isAdmin ? 'Manage accounts, roles and bans' : 'Accounts on the platform';
             if (!isAdmin) {
+                document.querySelector('[data-sec="users"]').style.display = "none";
                 $('lbl-4').textContent = 'Rejected';
                 $('stat-4').closest('.stat').querySelector('.icon').innerHTML = '<span class="material-symbols-outlined">block</span>';
             }
@@ -463,13 +460,18 @@
             $('modal-sub').textContent = p ? 'Update your listing (it goes back to pending)' : 'Your listing goes to the admin for approval';
             $('f-title').value = p?.title || '';
             $('f-price').value = p?.price || '';
-            $('f-type').value = p?.property_type || 'Sell';
+            $('f-type').value = p?.property_type || 'Rent';
             $('f-bhk').value = p?.bhk || '';
             $('f-location').value = p?.location || '';
             $('f-desc').value = p?.description || '';
             $('f-images').value = (p?.image_urls || []).join(', ');
             renderUploadPreview();
             $('f-verified').checked = !!p?.verified;
+            $('f-owner-name').value = p?.owner_name || '';
+            $('f-owner-email').value = p?.owner_email || user.email;
+            $('f-owner-mobile').value = p?.owner_mobile || '';
+            $('f-sample').checked = !!p?.is_sample;
+            $('sample-control').style.display = role === 'admin' ? 'flex' : 'none';
             $('overlay').classList.add('show');
         }
 
@@ -484,7 +486,7 @@
             const price = parseInt($('f-price').value, 10);
             const property_type = $('f-type').value;
             const location = $('f-location').value.trim();
-            if (!title || !price || !location) {
+            if (!title || !Number.isSafeInteger(price) || price <= 0 || !location) {
                 showToast('Title, price and location are required.');
                 return;
             }
@@ -499,7 +501,11 @@
                 bhk: $('f-bhk').value.trim(),
                 description: $('f-desc').value.trim(),
                 image_urls: $('f-images').value.split(',').map(s => s.trim()).filter(Boolean),
-                verified: $('f-verified').checked
+                owner_name: $('f-owner-name').value.trim(),
+                owner_email: $('f-owner-email').value.trim(),
+                owner_mobile: $('f-owner-mobile').value.trim(),
+                is_sample: isAdmin && $('f-sample').checked,
+                verified: isAdmin && $('f-verified').checked
             };
 
             if (editingId) {

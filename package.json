@@ -1,0 +1,11 @@
+{
+  "name": "find360",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Find360 property marketplace - static frontend on GitHub Pages with Supabase for data, auth and storage",
+  "scripts": {
+    "start": "node serve.mjs",
+    "dev": "node serve.mjs"
+  }
+}

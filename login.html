@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="style.css"/>
     <script src="supabase-js.js"></script>
-    <script src="supabase-config.js?v=6"></script>
+    <script src="supabase-config.js?v=7"></script>
 </head>
 <body class="auth-page">
     <a href="index.html" class="page-back-btn" title="Back to Home">
@@ -44,7 +44,7 @@
                     <span class="brand-kicker">Find 360</span>
                 </div>
                 <h2 class="anim-fade-up" id="auth-title">This is Find 360</h2>
-                <p class="auth-sub anim-fade-up anim-fade-up-1" id="auth-sub">You can find here properties, medicine, groceries here.</p>
+                <p class="auth-sub anim-fade-up anim-fade-up-1" id="auth-sub">Find properties, save favorites, and manage your listings.</p>
 
                 <div class="setup-note anim-fade-up anim-fade-up-1" id="setup-note"></div>
 
@@ -72,15 +72,7 @@
                     </div>
                     <div class="field" id="password-field">
                         <label for="password">Password</label>
-                        <input class="input" id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters" minlength="6" required/>
-                    </div>
-                    <div class="field" id="otp-field" style="display:none;">
-                        <label for="login-otp">Enter OTP sent to your email</label>
-                        <div style="display:flex;gap:8px;">
-                            <input class="input" id="login-otp" placeholder="6-digit OTP" required/>
-                            <button type="button" class="btn btn-ghost" id="login-verify-btn" onclick="verifyLoginOTP()">Verify</button>
-                        </div>
-                        <button type="button" class="btn-link" id="resend-otp-btn" onclick="resendLoginOTP()" style="display:none;margin-top:6px;font-size:13px;color:var(--primary);background:none;border:none;cursor:pointer;">Resend OTP</button>
+                        <input class="input" id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required/>
                     </div>
                     <p class="auth-status" id="auth-status" role="status"></p>
                     <button class="btn btn-primary" id="auth-btn" type="submit">Sign in</button>
@@ -133,27 +125,7 @@
             note.innerHTML = '<span class="material-symbols-outlined">info</span><span>' + html + '</span>';
         }
 
-        async function checkSetup() {
-            if (location.protocol === 'file:') {
-                setSetupNote('err',
-                    'You opened the file directly. In the CEP folder run <code>python -m http.server 3000</code>, then open <code>http://localhost:3000</code>.');
-                return;
-            }
-            try {
-                const { error } = await supabase.from('properties').select('id').limit(1);
-                if (error && (error.code === 'PGRST204' || error.code === '42P01')) {
-                    setSetupNote('warn',
-                        'Database is not ready. Open <b>Supabase &rarr; SQL Editor</b>, paste the contents of <code>schema.sql</code>, and click <b>Run</b>.');
-                } else if (error && error.code === 'PGRST301') {
-                    setSetupNote('err', 'Cannot reach your Supabase project. Check <code>supabase-config.js</code>.');
-                }
-            } catch (e) {
-                setSetupNote('err', 'Connection failed. Are you running this through a local server (http://localhost:3000)?');
-            }
-        }
-        checkSetup();
-
-        if (location.hash.indexOf('access_token') !== -1 || location.hash.indexOf('error=') !== -1) {
+        if (location.hash.indexOf('access_token') !== -1 || location.hash.indexOf('error=') !== -1 || location.search.indexOf('code=') !== -1) {
             (async function () {
                 try {
                     const { data: { session } } = await supabase.auth.getSession();
@@ -172,7 +144,7 @@
             $('tab-signup').classList.toggle('on', m === 'signup');
             $('auth-title').textContent = m === 'signin' ? 'This is Find 360' : 'Create your account';
             $('auth-sub').textContent = m === 'signin'
-                ? 'You can find here properties, medicine, groceries here.'
+                ? 'Find properties, save favorites, and manage your listings.'
                 : 'Join free and start exploring today.';
             $('auth-btn').textContent = m === 'signin' ? 'Sign in' : 'Create account';
             $('password').autocomplete = m === 'signin' ? 'current-password' : 'new-password';
@@ -181,6 +153,53 @@
 
         $('tab-signin').addEventListener('click', () => setMode('signin'));
         $('tab-signup').addEventListener('click', () => setMode('signup'));
+
+        $('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = $('email').value.trim();
+            const password = $('password').value;
+            const btn = $('auth-btn');
+            btn.disabled = true;
+            btn.textContent = mode === 'signin' ? 'Signing in...' : 'Creating account...';
+            setStatus('');
+
+            try {
+            if (mode === 'signin') {
+                const { error } = await supabase.auth.signInWithPassword({ email, password });
+                if (error) {
+                    setStatus(error.message, 'err');
+                    btn.disabled = false;
+                    btn.textContent = 'Sign in';
+                    return;
+                }
+                window.location.href = 'callback.html';
+            } else {
+                const { data, error } = await supabase.auth.signUp({
+                    email, password,
+                    options: { data: { full_name: email.split('@')[0] } }
+                });
+                if (error) {
+                    setStatus(error.message, 'err');
+                    btn.disabled = false;
+                    btn.textContent = 'Create account';
+                    return;
+                }
+                if (data.session) {
+                        window.location.href = 'callback.html';
+                } else {
+                    setStatus('Confirmation email sent. Click the link, then sign in.', 'ok');
+                    btn.disabled = false;
+                    btn.textContent = 'Create account';
+                }
+            }
+            } catch (err) {
+                console.error('Auth error:', err);
+                setStatus(err.message || 'Something went wrong.', 'err');
+                btn.disabled = false;
+                btn.textContent = mode === 'signin' ? 'Sign in' : 'Create account';
+            }
+        });
 
         $('google-btn').addEventListener('click', async () => {
             const btn = $('google-btn');
@@ -206,103 +225,18 @@
                     'Add <code>' + callbackURL() + '</code> to Supabase &rarr; Authentication &rarr; URL Configuration &rarr; <b>Redirect URLs</b>.');
             }
         });
+        const authErrors = {
+            google_not_configured: 'Google sign-in is not connected yet. Please use email and password.',
+            google_expired: 'The Google sign-in session expired. Please try again.',
+            google_cancelled: 'Google sign-in was cancelled. You can try again.',
+            google_failed: 'Google could not verify your account. Please try again.',
+            google_link_required: 'An email/password account already exists. Sign in with your password, then choose Connect Google in Account.',
+            google_account_mismatch: 'Choose the Google account with the same email as your Find360 account.',
+            account_disabled: 'This account has been disabled. Contact the site administrator.'
+        };
+        const authError = new URLSearchParams(location.search).get('auth_error');
+        if (authError) { setStatus(authErrors[authError] || 'Sign-in failed. Please try again.', 'err'); history.replaceState(null, '', location.pathname); }
 
-        let pendingEmail = '';
-        let loginOtpStored = '';
-
-        $('auth-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if ($('otp-field').style.display !== 'none') {
-                verifyLoginOTP();
-                return;
-            }
-            const email = $('email').value.trim();
-            const password = $('password').value;
-            const btn = $('auth-btn');
-            btn.disabled = true;
-            btn.textContent = mode === 'signin' ? 'Signing in...' : 'Creating account...';
-            setStatus('');
-
-            try {
-            if (mode === 'signin') {
-                const { error } = await supabase.auth.signInWithPassword({ email, password });
-                if (error) {
-                    setStatus(error.message, 'err');
-                    btn.disabled = false;
-                    btn.textContent = 'Sign in';
-                    return;
-                }
-                pendingEmail = email;
-                sendLoginOTP(email);
-            } else {
-                const { data, error } = await supabase.auth.signUp({
-                    email, password,
-                    options: { data: { full_name: email.split('@')[0] } }
-                });
-                if (error) {
-                    setStatus(error.message, 'err');
-                    btn.disabled = false;
-                    btn.textContent = 'Create account';
-                    return;
-                }
-                if (data.session) {
-                    pendingEmail = email;
-                    sendLoginOTP(email);
-                } else {
-                    setStatus('Confirmation email sent. Click the link, then sign in.', 'ok');
-                    btn.disabled = false;
-                    btn.textContent = 'Create account';
-                }
-            }
-            } catch (err) {
-                console.error('Auth error:', err);
-                setStatus(err.message || 'Something went wrong.', 'err');
-                btn.disabled = false;
-                btn.textContent = mode === 'signin' ? 'Sign in' : 'Create account';
-            }
-        });
-
-        function sendLoginOTP(email) {
-            loginOtpStored = Math.floor(100000 + Math.random() * 900000).toString();
-            localStorage.setItem('login_otp', loginOtpStored);
-            localStorage.setItem('login_otp_email', email);
-            $('email-field').style.display = 'none';
-            $('password-field').style.display = 'none';
-            $('otp-field').style.display = 'block';
-            $('auth-btn').textContent = 'Verify & Continue';
-            $('auth-btn').disabled = false;
-            $('resend-otp-btn').style.display = 'none';
-            setStatus('OTP sent to ' + email, 'ok');
-            alert('Your OTP is: ' + loginOtpStored + '\n\n(Integrate Brevo API for production)');
-            setTimeout(() => { $('resend-otp-btn').style.display = 'block'; }, 30000);
-        }
-
-        function resendLoginOTP() {
-            sendLoginOTP(pendingEmail);
-        }
-
-        async function verifyLoginOTP() {
-            const entered = $('login-otp').value.trim();
-            const stored = localStorage.getItem('login_otp');
-            if (!entered) { setStatus('Enter OTP', 'err'); return; }
-            if (entered !== stored) { setStatus('Invalid OTP', 'err'); return; }
-            localStorage.removeItem('login_otp');
-            localStorage.removeItem('login_otp_email');
-            setStatus('Verified! Redirecting...', 'ok');
-            const { data: { session } } = await supabase.auth.getSession();
-            if (session) {
-                const user = session.user;
-                let { data: rec } = await supabase.from('users').select('role, banned').eq('id', user.id).maybeSingle();
-                if (rec?.banned) {
-                    await supabase.auth.signOut();
-                    setStatus('Account banned.', 'err');
-                    return;
-                }
-                window.location.href = (rec?.role === 'admin') ? 'admin.html' : 'app.html?tab=account';
-            } else {
-                window.location.href = 'app.html?tab=account';
-            }
-        }
-    </script>
+            </script>
 </body>
 </html>

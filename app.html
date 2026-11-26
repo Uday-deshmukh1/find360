@@ -11,7 +11,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="style.css"/>
     <script src="supabase-js.js"></script>
-    <script src="supabase-config.js?v=6"></script>
+    <script src="supabase-config.js?v=7"></script>
+    <script src="helpers.js"></script>
 </head>
 <body>
     <header class="topbar">
@@ -50,6 +51,10 @@
                 <button class="chip" id="type-buy" onclick="selectType('Buy')">Buy</button>
             </div>
 
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0">
+                <input class="input" id="property-search" placeholder="Search title or location" aria-label="Search properties" oninput="filterAndRender()" style="flex:2;min-width:200px"/>
+                <input class="input" id="max-price" type="number" min="0" placeholder="Maximum price (INR)" aria-label="Maximum price" oninput="filterAndRender()" style="flex:1;min-width:150px"/>
+            </div>
             <div class="props" id="properties-list"></div>
             <div class="empty" id="empty-state" style="display:none;">
                 <span class="material-symbols-outlined">search_off</span>
@@ -89,7 +94,7 @@
                     <label>Property Type *</label>
                     <div class="type-toggle">
                         <button type="button" class="type-btn active" data-type="Rent" onclick="setListType('Rent')">Rent</button>
-                        <button type="button" class="type-btn" data-type="Sell" onclick="setListType('Sell')">Sell</button>
+                        <button type="button" class="type-btn" data-type="Buy" onclick="setListType('Buy')">For sale</button>
                     </div>
                 </div>
 
@@ -100,7 +105,7 @@
 
                 <div class="field">
                     <label for="list-price">Price (₹) *</label>
-                    <input class="input" id="list-price" type="number" min="0" step="10000" placeholder="8500000" required/>
+                    <input class="input" id="list-price" type="number" min="0" step="1" placeholder="8500000" required/>
                 </div>
 
                 <div class="field">
@@ -148,13 +153,8 @@
                     <label for="list-email">Email *</label>
                     <div class="otp-row">
                         <input class="input" id="list-email" type="email" placeholder="you@example.com" required/>
-                        <button type="button" class="btn btn-ghost btn-sm" id="send-otp-btn" onclick="sendOTP()">Send OTP</button>
                     </div>
-                    <div class="otp-input" id="otp-section" style="display:none;">
-                        <input class="input" id="list-otp" placeholder="Enter OTP" required/>
-                        <button type="button" class="btn btn-ghost btn-sm" onclick="verifyOTP()">Verify</button>
-                    </div>
-                    <span class="otp-status" id="otp-status"></span>
+                    <span class="otp-status">Uses your account email.</span>
                 </div>
 
                 <div class="field">
@@ -209,7 +209,8 @@
                     <span class="material-symbols-outlined">favorite</span>
                     My Favorites
                 </button>
-                <button class="menu-item premium-menu" id="premium-menu-btn" onclick="openPremiumModal()">
+                <button class="menu-item" onclick="connectGoogle()"><span class="material-symbols-outlined">link</span>Connect Google</button>
+                <button class="menu-item premium-menu"  id="premium-menu-btn" onclick="openPremiumModal()">
                     <span class="material-symbols-outlined">workspace_premium</span>
                     <span id="premium-menu-label">Upgrade to Premium</span>
                 </button>
@@ -321,101 +322,14 @@
         let listUploads = [];
         let isPremium = false;
 
-        function openPremiumModal() {
-            $('premium-modal').style.display = 'flex';
-            document.body.style.overflow = 'hidden';
-        }
+        function openPremiumModal() { showToast('Premium payments are not available yet. Listing and browsing are free.'); }
 
-        function closePremiumModal() {
+                function closePremiumModal() {
             $('premium-modal').style.display = 'none';
             document.body.style.overflow = '';
         }
 
-        function selectPlan(plan) {
-            const names = { pro: 'Pro', max: 'Max', promax: 'Pro Max' };
-            closePremiumModal();
-            showPaymentGateway(names[plan], '199');
-        }
-
-        function showPaymentGateway(planName, price) {
-            const overlay = document.createElement('div');
-            overlay.className = 'pay-overlay';
-            overlay.id = 'gw-overlay';
-            overlay.innerHTML = `
-                <div class="pay-box">
-                    <button class="pay-close" onclick="closeGateway()"><span class="material-symbols-outlined">close</span></button>
-                    <div class="pay-head">
-                        <span class="material-symbols-outlined pay-head-icon">payment</span>
-                        <h2>${planName} Plan - ₹${price}</h2>
-                        <p>Choose payment method</p>
-                    </div>
-                    <div class="pay-grid" id="gw-methods">
-                        <button class="pay-method" onclick="startGateway('paytm','${planName}','${price}')">
-                            <div class="pay-logo-box paytm-box"><svg viewBox="0 0 48 48" width="40" height="40"><rect width="48" height="48" rx="8" fill="#002970"/><text x="24" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff" font-family="Arial">₹</text></svg></div>
-                            <span>Paytm</span>
-                        </button>
-                        <button class="pay-method" onclick="startGateway('phonepe','${planName}','${price}')">
-                            <div class="pay-logo-box phonepe-box"><svg viewBox="0 0 48 48" width="40" height="40"><rect width="48" height="48" rx="8" fill="#5f259f"/><text x="24" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff" font-family="Arial">₹</text></svg></div>
-                            <span>PhonePe</span>
-                        </button>
-                        <button class="pay-method" onclick="startGateway('gpay','${planName}','${price}')">
-                            <div class="pay-logo-box gpay-box"><svg viewBox="0 0 48 48" width="40" height="40"><rect width="48" height="48" rx="8" fill="#fff" stroke="#ddd" stroke-width="1"/><text x="24" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#4285f4" font-family="Arial">G</text></svg></div>
-                            <span>Google Pay</span>
-                        </button>
-                        <button class="pay-method" onclick="startGateway('crypto','${planName}','${price}')">
-                            <div class="pay-logo-box crypto-box"><svg viewBox="0 0 48 48" width="40" height="40"><circle cx="24" cy="24" r="24" fill="#f7931a"/><text x="24" y="31" text-anchor="middle" font-size="22" font-weight="bold" fill="#fff" font-family="Arial">₿</text></svg></div>
-                            <span>Bitcoin</span>
-                        </button>
-                    </div>
-                    <div class="gw-loading" id="gw-loading" style="display:none;">
-                        <div class="gw-spinner"></div>
-                        <h3 id="gw-status">Processing payment...</h3>
-                        <p id="gw-sub">Please wait while we connect to payment gateway</p>
-                    </div>
-                    <div class="gw-success" id="gw-success" style="display:none;">
-                        <div class="gw-check"><span class="material-symbols-outlined">check_circle</span></div>
-                        <h3>Payment Successful!</h3>
-                        <p>Your ${planName} subscription is now active</p>
-                        <button class="pay-confirm-btn" onclick="closeGateway()">Done</button>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(overlay);
-        }
-
-        function startGateway(method, plan, price) {
-            document.getElementById('gw-methods').style.display = 'none';
-            document.getElementById('gw-loading').style.display = 'block';
-            const msgs = [
-                { t: 'Connecting to ' + method + '...', s: 'Secure connection established' },
-                { t: 'Verifying payment of ₹' + price, s: 'Please wait a moment' },
-                { t: 'Processing transaction...', s: 'Almost done' }
-            ];
-            let i = 0;
-            const iv = setInterval(() => {
-                if (i < msgs.length) {
-                    document.getElementById('gw-status').textContent = msgs[i].t;
-                    document.getElementById('gw-sub').textContent = msgs[i].s;
-                    i++;
-                } else {
-                    clearInterval(iv);
-                    document.getElementById('gw-loading').style.display = 'none';
-                    document.getElementById('gw-success').style.display = 'block';
-                    document.getElementById('gw-success').innerHTML = `
-                        <div class="gw-check" style="color:#f43f5e;"><span class="material-symbols-outlined">error</span></div>
-                        <h3 style="color:#f43f5e;">Payment Failed!</h3>
-                        <p>Something went wrong. Please try again.</p>
-                        <button class="pay-confirm-btn" onclick="closeGateway()" style="background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;">Try Again</button>
-                    `;
-                }
-            }, 1500);
-        }
-
-        function closeGateway() {
-            const el = document.getElementById('gw-overlay');
-            if (el) el.remove();
-            document.body.style.overflow = '';
-        }
+        function selectPlan() { showToast('Payments are not configured. No charge was made.'); }
 
         function updatePremiumBadge() {
             const badge = $('premium-badge');
@@ -429,25 +343,7 @@
 
         const PROPERTY_TYPES = ['Rent', 'Buy'];
 
-        const DEMO = [
-            { id: 'demo-rent-1', title: 'Spacious 2BHK Apartment for Rent', price: 25000, property_type: 'Rent', bhk: '2 BHK', location: 'Navsari, Amaravati', description: 'Modern fully furnished apartment near Navsari bus stand. Covered parking, 24/7 water supply, modular kitchen, split ACs in both bedrooms. Walking distance to Amaravati CRDA office.', image_urls: ['pic/rent/a1.jpeg', 'pic/rent/a2.jpeg', 'pic/rent/a3.jpeg', 'pic/rent/a4.jpeg', 'pic/rent/a5.jpeg', 'pic/rent/a6.jpeg'], verified: true, owner_name: 'Rajesh Kumar', owner_email: 'rajesh.kumar@email.com', owner_mobile: '+91 9876543210' },
-            { id: 'demo-rent-2', title: 'Furnished 1BHK for Singles', price: 12000, property_type: 'Rent', bhk: '1 BHK', location: 'Gadge Nagar, Amaravati', description: 'Compact 1BHK in Gadge Nagar, fully furnished with bed, sofa, wardrobe, AC. Ideal for working professionals. 2 min walk to Gadge Nagar bus stop. Monthly maintenance included.', image_urls: ['pic/rent/b1.jpg', 'pic/rent/b2.jpg', 'pic/rent/b3.jpg', 'pic/rent/b4.jpg'], verified: true, owner_name: 'Kavitha Patil', owner_email: 'kavitha.p@email.com', owner_mobile: '+91 9876511111' },
-            { id: 'demo-rent-3', title: 'Premium 3BHK Family Home', price: 35000, property_type: 'Rent', bhk: '3 BHK', location: 'VMV Road, Amaravati', description: 'Spacious 3BHK on VMV Road with master bedroom ensuite, modular kitchen, dining area, two balconies. Covered car parking for 2 cars. Near Apollo Hospital and VMV shopping complex.', image_urls: ['pic/rent/c1.jpg', 'pic/rent/c2.jpg', 'pic/rent/c3.jpg'], verified: true, owner_name: 'Srinivas Goud', owner_email: 'srinivas.g@email.com', owner_mobile: '+91 9876522222' },
-            { id: 'demo-rent-4', title: 'Modern 2BHK near Capital', price: 22000, property_type: 'Rent', bhk: '2 BHK', location: 'Tadepalli, Amaravati', description: 'Newly constructed 2BHK in Tadepalli with modern fittings, east-facing, good ventilation. Near Amaravati capital secretariat. Ideal for government employees.', image_urls: ['pic/rent/d1.jpg', 'pic/rent/d2.jpg'], verified: true, owner_name: 'Lakshmi Devi', owner_email: 'lakshmi.d@email.com', owner_mobile: '+91 9876533333' },
-            { id: 'demo-rent-5', title: 'Cozy Studio for Students', price: 8000, property_type: 'Rent', bhk: 'Studio', location: 'Thullur, Amaravati', description: 'Affordable studio apartment in Thullur near Amaravati university campus. Furnished with bed, desk, wardrobe, kitchenette. WiFi included. Perfect for students.', image_urls: ['pic/rent/e.jpg'], verified: true, owner_name: 'Ravi Teja', owner_email: 'ravi.teja@email.com', owner_mobile: '+91 9876544444' },
-            { id: 'demo-rent-6', title: 'Luxury 2BHK with Terrace', price: 28000, property_type: 'Rent', bhk: '2 BHK', location: 'Katora, Amaravati', description: 'Premium 2BHK in Katora with private terrace, modular kitchen, premium fittings. Close to Amaravati bypass road. Ideal for families who enjoy outdoor space.', image_urls: ['pic/rent/f.jpg', 'pic/rent/g.jpg'], verified: true, owner_name: 'Divya Sharma', owner_email: 'divya.s@email.com', owner_mobile: '+91 9876555555' },
-            { id: 'demo-rent-7', title: 'Spacious 3BHK Independent Floor', price: 30000, property_type: 'Rent', bhk: '3 BHK', location: 'Mangalagiri, Amaravati', description: 'Independent floor in Mangalagiri with 3BHK, open terrace, car parking. Near Mangalagiri temple and bus stand. Quiet residential area with good connectivity.', image_urls: ['pic/rent/h.jpg', 'pic/rent/i.jpg', 'pic/rent/j.jpg'], verified: true, owner_name: 'Prasad Reddy', owner_email: 'prasad.r@email.com', owner_mobile: '+91 9876566666' },
-            { id: 'demo-rent-8', title: '1BHK near Railway Station', price: 10000, property_type: 'Rent', bhk: '1 BHK', location: 'Amaravati Railway Station', description: 'Affordable 1BHK walking distance from Amaravati railway station. Semi-furnished with basic fittings. Ideal for daily commuters. Water and electricity bill included.', image_urls: ['pic/rent/k.jpg', 'pic/rent/l.jpg'], verified: true, owner_name: 'Manoj Kumar', owner_email: 'manoj.k@email.com', owner_mobile: '+91 9876577777' },
-            { id: 'demo-rent-9', title: 'Premium 2BHK in Gated Community', price: 32000, property_type: 'Rent', bhk: '2 BHK', location: 'Rathi Nagar, Amaravati', description: '2BHK in premium gated community in Rathi Nagar with swimming pool, gym, clubhouse access. Fully furnished with branded appliances. 24/7 security and power backup.', image_urls: ['pic/rent/m.jpg', 'pic/rent/n.jpg', 'pic/rent/o.jpg'], verified: true, owner_name: 'Swapna Nair', owner_email: 'swapna.n@email.com', owner_mobile: '+91 9876588888' },
-            { id: 'demo-buy-1', title: 'Premium 3BHK Flat for Sale', price: 8500000, property_type: 'Buy', bhk: '3 BHK', location: 'Gadge Nagar, Amaravati', description: 'East-facing premium flat in Gadge Nagar with high ceiling, Italian marble flooring, premium sanitary fittings. Near Gadge Nagar police station and Amaravati central market.', image_urls: ['pic/buy/a1.jpeg', 'pic/buy/a2.jpeg', 'pic/buy/a3.jpeg'], verified: true, owner_name: 'Priya Sharma', owner_email: 'priya.sharma@email.com', owner_mobile: '+91 9123456789' },
-            { id: 'demo-buy-2', title: 'Elegant 2BHK Flat for Sale', price: 5200000, property_type: 'Buy', bhk: '2 BHK', location: 'VMV Road, Amaravati', description: 'Well-designed 2BHK on main VMV Road with lift facility, covered car parking, children play area. 5 min drive to Amaravati railway station.', image_urls: ['pic/buy/b1.jpeg', 'pic/buy/b2.jpeg'], verified: true, owner_name: 'Amit Patil', owner_email: 'amit.patil@email.com', owner_mobile: '+91 9988776655' },
-            { id: 'demo-buy-3', title: 'Residential Plot in Developing Area', price: 3500000, property_type: 'Buy', bhk: 'Plot', location: 'Rathi Nagar, Amaravati', description: '1200 sq ft east-facing plot in Rathi Nagar with clear title, CRDA approved layout. 200ft road frontage, electricity and water connection available.', image_urls: ['pic/buy/land 1.jpeg', 'pic/buy/land2.jpeg'], verified: true, owner_name: 'Sneha Deshmukh', owner_email: 'sneha.d@email.com', owner_mobile: '+91 9012345678' },
-            { id: 'demo-buy-4', title: 'Luxurious 4BHK Independent House', price: 12500000, property_type: 'Buy', bhk: '4 BHK', location: 'Katora, Amaravati', description: 'Spacious 4BHK independent house in Katora with double-height living room, Italian marble, private garden, servant quarter. Corner plot with 3-side open. Near Katora temple and Amaravati bypass road.', image_urls: ['pic/buy/c1.jpg', 'pic/buy/c2.jpg', 'pic/buy/c3.jpg', 'pic/buy/c4.jpg', 'pic/buy/c5.jpg', 'pic/buy/c6.jpg'], verified: true, owner_name: 'Vikram Rao', owner_email: 'vikram.rao@email.com', owner_mobile: '+91 9876512345' },
-            { id: 'demo-buy-5', title: 'Modern Villa with Swimming Pool', price: 18000000, property_type: 'Buy', bhk: 'Villa', location: 'Tadepalli, Amaravati', description: 'Premium villa in Tadepalli gated community with private swimming pool, landscaped garden, modular kitchen, home theatre. 24/7 security, clubhouse access. 10 min from Amaravati capital city.', image_urls: ['pic/buy/d1.jpg', 'pic/buy/d2.jpg', 'pic/buy/d3.jpg', 'pic/buy/d4.jpg', 'pic/buy/d5.jpg', 'pic/buy/d6.jpg', 'pic/buy/d7.jpg'], verified: true, owner_name: 'Meera Reddy', owner_email: 'meera.reddy@email.com', owner_mobile: '+91 9123498765' },
-            { id: 'demo-buy-6', title: 'Compact 1BHK for Young Professionals', price: 2800000, property_type: 'Buy', bhk: '1 BHK', location: 'Amaravati Capital Zone', description: 'Smart 1BHK apartment in Amaravati Capital Zone, ideal for working professionals. Furnished with modular kitchen, AC, washing machine. Walking distance to secretariat and government offices.', image_urls: ['pic/buy/e1.jpg', 'pic/buy/e2.jpg', 'pic/buy/e3.jpg'], verified: true, owner_name: 'Karthik Nair', owner_email: 'karthik.nair@email.com', owner_mobile: '+91 9988712345' },
-            { id: 'demo-buy-7', title: 'Studio Apartment near Amaravati Hub', price: 1800000, property_type: 'Buy', bhk: 'Studio', location: 'Thullur, Amaravati', description: 'Compact studio apartment in Thullur near Amaravati metro hub. Fully furnished with bed, sofa, kitchenette, attached bathroom. Ideal investment property with high rental yield.', image_urls: ['pic/buy/f1.jpg', 'pic/buy/f2.jpg'], verified: true, owner_name: 'Anjali Menon', owner_email: 'anjali.menon@email.com', owner_mobile: '+91 9012398765' },
-            { id: 'demo-buy-8', title: 'Farmhouse with Agricultural Land', price: 4500000, property_type: 'Buy', bhk: 'Farmhouse', location: 'Mangalagiri, Amaravati', description: '2 acre farmhouse with 2BHK constructed house in Mangalagiri. Bore well, drip irrigation, coconut and banana plantation. 15 min from Amaravati, perfect weekend retreat or investment.', image_urls: ['pic/buy/g1.jpg', 'pic/buy/g2.jpg'], verified: true, owner_name: 'Suresh Babu', owner_email: 'suresh.babu@email.com', owner_mobile: '+91 9876598765' }
-        ];
+        const DEMO = [];
 
         function formatPrice(n) {
             if (n >= 10000000) return '\u20B9' + (n / 10000000).toFixed(2).replace(/\.?0+$/, '') + ' Cr';
@@ -480,16 +376,17 @@
             }
 
             role = rec?.role || 'user';
-            if (role === 'admin') $('admin-pill').style.display = 'flex';
+            $('admin-pill').style.display = 'flex';
+            document.querySelector('.admin-text').textContent = role === 'admin' ? 'Admin' : 'My listings';
 
             loadProfile();
             activeType = 'Rent';
-            await loadProperties();
             await loadLikes();
+            await loadProperties();
 
             const urlParams = new URLSearchParams(window.location.search);
             const tabParam = urlParams.get('tab');
-            if (tabParam) {
+            if (['discover','favorites','account','list'].includes(tabParam)) {
                 switchTab(tabParam);
                 window.history.replaceState({}, '', 'app.html');
             }
@@ -501,6 +398,9 @@
             const name = user.user_metadata?.full_name || user.user_metadata?.name || 'User';
             $('profile-name').textContent = name;
             $('profile-email').textContent = user.email || '';
+            $('list-email').value = user.email;
+            $('list-email').readOnly = true;
+            $('list-owner-name').value = name;
             if (photo) {
                 const img = $('profile-photo');
                 img.src = photo;
@@ -539,7 +439,7 @@
         }
 
         function clearFilters() {
-            activeType = null;
+            activeType = 'Rent';
             document.querySelectorAll('.filters-row .chip').forEach(c => c.classList.remove('active'));
             document.getElementById('type-rent').classList.add('active');
             filterAndRender();
@@ -550,6 +450,10 @@
         function filterAndRender() {
             let list = [...allProperties];
             if (activeType) list = list.filter(p => p.property_type === activeType);
+            const term = $('property-search').value.trim().toLowerCase();
+            const max = Number($('max-price').value);
+            if (term) list = list.filter(p => (p.title + ' ' + p.location).toLowerCase().includes(term));
+            if (max > 0) list = list.filter(p => p.price <= max);
             renderProps($('properties-list'), list, 'search');
             $('empty-state').style.display = list.length ? 'none' : 'flex';
         }
@@ -565,16 +469,16 @@
                     .order('created_at', { ascending: false });
 
                 if (error) {
-                    console.error('Load properties error:', error);
+                    showToast('Could not load listings: ' + error.message);
                 } else if (data && data.length > 0) {
                     dbProps = data;
                 }
             } catch (e) {
-                console.error('Supabase connection failed:', e);
+                console.error('Backend connection failed:', e);
             }
             const demoIds = new Set(DEMO.map(d => d.id));
             const uniqueDb = dbProps.filter(p => !demoIds.has(p.id));
-            allProperties = [...DEMO, ...uniqueDb];
+            allProperties = uniqueDb;
             filterAndRender();
         }
 
@@ -589,7 +493,7 @@
             } else {
                 imgHtml = `<span class="material-symbols-outlined ph">home</span>`;
             }
-            const verified = p.verified
+            const verified = p.is_sample ? '<span class="verify">Sample listing</span>' : p.verified
                 ? `<span class="verify"><span class="material-symbols-outlined" style="font-size:13px;">verified</span>Verified</span>`
                 : '';
             const isLiked = liked.has(p.id);
@@ -633,7 +537,8 @@
                 const slides = c.querySelectorAll('.slide');
                 const dots = c.querySelectorAll('.dot');
                 if (slides.length <= 1) return;
-                setInterval(() => {
+                const timer = setInterval(() => {
+                    if (!c.isConnected) { clearInterval(timer); return; }
                     let cur = parseInt(c.dataset.cur) || 0;
                     slides[cur].classList.remove('active');
                     dots[cur].classList.remove('active');
@@ -656,30 +561,20 @@
         }
 
         async function toggleLike(id, btn, inFav) {
-            if (!user) return;
+            if (!user || btn.disabled) return;
+            btn.disabled = true;
             const isLiked = liked.has(id);
-            const isDemo = String(id).startsWith('demo-');
-
-            if (isLiked) {
-                liked.delete(id);
-            } else {
-                liked.add(id);
-            }
-
-            if (!isDemo) {
-                if (isLiked) {
-                    await supabase.from('likes').delete().eq('user_id', user.id).eq('property_id', id);
-                } else {
-                    await supabase.from('likes').insert({ user_id: user.id, property_id: id });
-                }
-            }
-
-            btn.classList.toggle('liked', !isLiked);
-            btn.querySelector('.material-symbols-outlined').textContent = isLiked ? 'favorite_border' : 'favorite';
+            const result = isLiked
+                ? await supabase.from('likes').delete().eq('user_id', user.id).eq('property_id', id)
+                : await supabase.from('likes').insert({ user_id: user.id, property_id: id });
+            btn.disabled = false;
+            if (result.error) { showToast(result.error.message); return; }
+            if (isLiked) liked.delete(id); else liked.add(id);
+            filterAndRender();
             if (inFav) renderFavorites();
         }
 
-        function switchToFavorites() {
+                function switchToFavorites() {
             switchTab('favorites');
             renderFavorites();
         }
@@ -699,90 +594,18 @@
         }
 
         function handleListUpload(input) {
-            const preview = $('list-upload-preview');
-            preview.innerHTML = '';
-            listUploads = [];
-            Array.from(input.files).forEach(f => {
-                const url = URL.createObjectURL(f);
-                listUploads.push(url);
-                const div = document.createElement('div');
-                div.className = 'preview-item';
-                div.innerHTML = `<img src="${url}"/><button type="button" class="preview-remove" onclick="this.parentElement.remove()">&times;</button>`;
-                preview.appendChild(div);
-            });
+            listUploads.forEach(item => URL.revokeObjectURL(item.url));
+            listUploads = Array.from(input.files).slice(0, 12).map(file => ({file, url: URL.createObjectURL(file)}));
+            renderListUploads();
+        }
+        function renderListUploads() {
+            $('list-upload-preview').innerHTML = listUploads.map((item, i) => `<div class="preview-item"><img src="${item.url}" alt="Selected photo"/><button type="button" class="preview-remove" aria-label="Remove photo" onclick="removeListUpload(${i})">&times;</button></div>`).join('');
+        }
+        function removeListUpload(i) {
+            URL.revokeObjectURL(listUploads[i].url); listUploads.splice(i, 1); renderListUploads();
         }
 
-        async function sendOTP() {
-            const email = $('list-email').value.trim();
-            if (!email) { showToast('Enter email first'); return; }
-
-            const btn = $('send-otp-btn');
-            btn.disabled = true;
-            btn.textContent = 'Sending...';
-
-            try {
-                const resp = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        service_id: 'your_service_id',
-                        template_id: 'your_template_id',
-                        user_id: 'your_public_key',
-                        template_params: {
-                            to_email: email,
-                            otp: Math.floor(100000 + Math.random() * 900000).toString()
-                        }
-                    })
-                });
-
-                // For demo: store OTP in localStorage and show in alert
-                const otp = Math.floor(100000 + Math.random() * 900000).toString();
-                localStorage.setItem('list_otp', otp);
-                localStorage.setItem('list_otp_email', email);
-                alert('Your OTP is: ' + otp + '\n\n(Integrate Brevo API for production)');
-
-                $('otp-section').style.display = 'flex';
-                $('otp-status').textContent = 'OTP sent to ' + email;
-                $('otp-status').style.color = 'var(--primary)';
-            } catch (e) {
-                // Demo mode: still show OTP section
-                const otp = Math.floor(100000 + Math.random() * 900000).toString();
-                localStorage.setItem('list_otp', otp);
-                localStorage.setItem('list_otp_email', email);
-                alert('Your OTP is: ' + otp + '\n\n(Demo mode - Brevo not configured)');
-
-                $('otp-section').style.display = 'flex';
-                $('otp-status').textContent = 'OTP sent to ' + email;
-                $('otp-status').style.color = 'var(--primary)';
-            }
-
-            btn.disabled = false;
-            btn.textContent = 'Send OTP';
-        }
-
-        function verifyOTP() {
-            const entered = $('list-otp').value.trim();
-            const stored = localStorage.getItem('list_otp');
-            const email = localStorage.getItem('list_otp_email');
-
-            if (!entered) { showToast('Enter OTP'); return; }
-            if (entered !== stored) {
-                $('otp-status').textContent = 'Invalid OTP';
-                $('otp-status').style.color = 'var(--error)';
-                otpVerified = false;
-                return;
-            }
-
-            otpVerified = true;
-            $('otp-status').textContent = 'Email verified ✓';
-            $('otp-status').style.color = '#22c55e';
-            $('otp-section').style.display = 'none';
-            localStorage.removeItem('list_otp');
-            localStorage.removeItem('list_otp_email');
-            showToast('Email verified!');
-        }
-
-        async function submitProperty() {
+                async function submitProperty() {
             const title = $('list-title').value.trim();
             const price = parseInt($('list-price').value, 10);
             const location = $('list-location').value.trim();
@@ -797,10 +620,8 @@
                 return;
             }
 
-            if (!otpVerified) {
-                showToast('Verify your email first');
-                return;
-            }
+            if (!Number.isSafeInteger(price) || price <= 0) { showToast('Enter a positive price'); return; }
+            if (!/^[+\d][\d\s()-]{6,19}$/.test(mobile)) { showToast('Enter a valid phone number'); return; }
 
             if (!agreed) {
                 showToast('You must agree to the terms');
@@ -812,7 +633,12 @@
             btn.textContent = 'Submitting...';
 
             const images = $('list-images').value.split(',').map(s => s.trim()).filter(Boolean);
-            const allImages = [...listUploads, ...images];
+            let allImages;
+            try {
+                allImages = [...await Promise.all(listUploads.map(item => uploadPhoto(item.file))), ...images];
+            } catch (error) {
+                showToast(error.message); btn.disabled = false; btn.textContent = 'Submit Property'; return;
+            }
 
             const payload = {
                 title,
@@ -850,8 +676,8 @@
             $('list-success').style.display = 'none';
             $('list-form').reset();
             $('list-upload-preview').innerHTML = '';
-            $('otp-section').style.display = 'none';
-            $('otp-status').textContent = '';
+            $('list-email').value = user.email;
+            listUploads.forEach(item => URL.revokeObjectURL(item.url));
             otpVerified = false;
             listUploads = [];
             listType = 'Rent';
@@ -860,6 +686,10 @@
             });
         }
 
+        async function connectGoogle() {
+            const result = await supabase.auth.signInWithOAuth();
+            if (result.error) showToast(result.error.message);
+        }
         // ===== LOGOUT =====
         async function handleLogout() {
             await supabase.auth.signOut();
