@@ -7,6 +7,28 @@ Find360 is a group project built around a real-world problem identified through 
 
 The project brings together community engagement, team leadership, product thinking, and practical web development.
 
+## Survey and team documentation
+
+These photographs document the team's field-research and project activities. The images are stored in this repository and display directly on GitHub.
+
+### Field-research visit
+
+<img src="docs/images/survey/survey-03.jpg" alt="Photograph provided by the team from its field-research activities in Amravati" width="850">
+
+*Documentation from the team's survey and field-research activities.*
+
+### Project team
+
+<img src="docs/images/survey/survey-02.jpg" alt="Find360 team members together during project activities" width="850">
+
+*Team members who contributed to the group project.*
+
+### Team activity
+
+<img src="docs/images/survey/survey-01.jpg" alt="Find360 team members during a project activity" width="850">
+
+*An additional photograph from the team's project journey.*
+
 [Explore the prototype](https://find360site.xyz) · [Technical setup](docs/SETUP.md) · [Validation report](docs/VERIFICATION.md) · [Build & deployment](https://github.com/Uday-deshmukh1/find360/actions/workflows/pages.yml)
 
 ---
@@ -53,28 +75,6 @@ This project demonstrates:
 - **Technical delivery:** connecting frontend interfaces, backend services, automated checks, and deployment.
 
 > **Interview summary:** “I led a 10-member team on Find360, a community-focused project in Amravati. We conducted more than 100 field surveys, identified a local problem, and developed a property-discovery prototype. The experience connected team leadership and field research with the practical work of delivering a web application.”
-
-## Survey and team documentation
-
-These photographs document the team's field-research and project activities. The images are stored in this repository and display directly on GitHub.
-
-### Field-research visit
-
-<img src="docs/images/survey/survey-03.jpg" alt="Photograph provided by the team from its field-research activities in Amravati" width="850">
-
-*Documentation from the team's survey and field-research activities.*
-
-### Project team
-
-<img src="docs/images/survey/survey-02.jpg" alt="Find360 team members together during project activities" width="850">
-
-*Team members who contributed to the group project.*
-
-### Team activity
-
-<img src="docs/images/survey/survey-01.jpg" alt="Find360 team members during a project activity" width="850">
-
-*An additional photograph from the team's project journey.*
 
 ## What the prototype includes
 
