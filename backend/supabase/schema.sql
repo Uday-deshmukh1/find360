@@ -147,6 +147,7 @@ create policy "Anyone can view approved properties" on public.properties
     for select using (status = 'approved' or auth.uid() = owner_id or public.is_admin());
 
 drop policy if exists "Authenticated users can insert properties" on public.properties;
+drop policy if exists "Users can list their own properties" on public.properties;
 create policy "Users can list their own properties" on public.properties
     for insert with check (
         public.is_admin() or (auth.uid() = owner_id and not public.is_banned())

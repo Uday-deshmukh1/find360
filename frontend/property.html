@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <meta name="theme-color" content="#070c1a"/>
+    <title>Find 360 - Property Details</title>
+    <link rel="manifest" href="manifest.json"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="assets/css/style.css"/>
+    <script src="assets/vendor/supabase-js.js"></script>
+    <script src="assets/js/supabase-config.js?v=7"></script>
+    <link rel="stylesheet" href="assets/css/pages/property.css"/>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <button class="back-btn" onclick="window.history.length > 1 ? window.history.back() : window.location.href='app.html'">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </button>
+            <div class="brand">
+                <span class="dot"><span class="material-symbols-outlined">explore</span></span>
+                <span class="brand-text">Find 360</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="app detail-page" id="detail-page">
+        <a class="back-link" href="app.html">
+            <span class="material-symbols-outlined">arrow_back</span>Back to listings
+        </a>
+        <div id="detail-content"></div>
+    </main>
+
+    <script src="assets/js/pages/property.js"></script>
+
+</body>
+</html>

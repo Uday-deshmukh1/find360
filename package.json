@@ -1,11 +1,23 @@
 {
   "name": "find360",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
-  "description": "Find360 property marketplace - static frontend on GitHub Pages with Supabase for data, auth and storage",
+  "description": "Find360 static property marketplace with Supabase",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "start": "node serve.mjs",
-    "dev": "node serve.mjs"
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "playwright test",
+    "check:live": "node scripts/check-live.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.2",
+    "@playwright/test": "^1.65.2"
   }
 }

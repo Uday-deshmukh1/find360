@@ -1,0 +1,28 @@
+@layer base { html, body { width: 100vw; margin: 0; padding: 0; } body { overscroll-behavior: none; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } }
+        ::-webkit-scrollbar { display: none; }
+        .leaflet-control-attribution { display: none !important; }
+        .leaflet-control-zoom { display: none !important; }
+        .gw-loading { text-align: center; padding: 30px 0; }
+        .gw-spinner { width: 56px; height: 56px; border: 4px solid #222c44; border-top-color: #14b8a6; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 20px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .gw-loading h3 { font-size: 18px; font-weight: 700; color: #e2e8f0; margin-bottom: 6px; }
+        .gw-loading p { font-size: 13px; color: #94a3b8; }
+        .gw-success { text-align: center; padding: 30px 0; }
+        .gw-check .material-symbols-outlined { font-size: 64px; color: #22c55e; animation: popIn 0.4s ease; }
+        .gw-success h3 { font-size: 20px; font-weight: 700; color: #e2e8f0; margin: 12px 0 6px; }
+        .gw-success p { font-size: 14px; color: #94a3b8; margin-bottom: 20px; }
+        @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+        .pay-overlay { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .pay-box { background: #0f1626; border: 1px solid #222c44; border-radius: 20px; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; position: relative; padding: 28px; }
+        .pay-close { position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,0.06); border: 1px solid #222c44; border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer; color: #94a3b8; }
+        .pay-close:hover { background: rgba(255,255,255,0.12); color: #fff; }
+        .pay-head { text-align: center; margin-bottom: 24px; }
+        .pay-head-icon { font-size: 44px; color: #14b8a6; display: block; margin-bottom: 8px; }
+        .pay-head h2 { font-size: 20px; font-weight: 700; color: #e2e8f0; margin-bottom: 4px; }
+        .pay-head p { font-size: 13px; color: #94a3b8; }
+        .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .pay-method { background: rgba(255,255,255,0.03); border: 2px solid #222c44; border-radius: 14px; padding: 20px 12px; text-align: center; cursor: pointer; transition: 0.2s; color: #e2e8f0; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+        .pay-method:hover { border-color: #14b8a6; transform: translateY(-3px); background: rgba(20,184,166,0.06); }
+        .pay-logo-box { width: 52px; height: 52px; display: grid; place-items: center; }
+        .pay-confirm-btn { width: 100%; padding: 14px; border-radius: 12px; border: none; background: linear-gradient(135deg, #14b8a6, #0d9488); color: #04211c; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .pay-confirm-btn:hover { filter: brightness(1.1); }

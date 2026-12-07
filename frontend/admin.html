@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="theme-color" content="#070c1a"/>
+    <title>Find 360 - Dashboard</title>
+    <link rel="manifest" href="manifest.json"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="assets/css/style.css"/>
+    <script src="assets/vendor/supabase-js.js"></script>
+    <script src="assets/js/supabase-config.js?v=7"></script>
+    <script src="assets/js/helpers.js"></script>
+</head>
+<body>
+    <div class="admin">
+        <aside class="admin-side">
+            <a class="brand" href="admin.html">
+                <span class="dot"><span class="material-symbols-outlined">explore</span></span>
+                Find 360
+            </a>
+
+            <div class="admin-side-label" id="side-label">Dashboard</div>
+            <button class="navlink active" data-sec="dashboard" onclick="showSection('dashboard')">
+                <span class="material-symbols-outlined">dashboard</span>Dashboard
+            </button>
+            <button class="navlink" data-sec="properties" onclick="showSection('properties')">
+                <span class="material-symbols-outlined">apartment</span><span id="nav-props-label">Properties</span>
+            </button>
+            <button class="navlink" data-sec="users" onclick="showSection('users')">
+                <span class="material-symbols-outlined">group</span>Users
+            </button>
+
+            <div class="side-foot">
+                <a class="navlink" href="app.html"><span class="material-symbols-outlined">arrow_back</span>Back to App</a>
+                <a class="navlink" href="app.html"><span class="material-symbols-outlined">storefront</span>Browse Site</a>
+                <button class="navlink" onclick="handleLogout()"><span class="material-symbols-outlined">logout</span>Sign out</button>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <a href="app.html" class="admin-back-btn" title="Back to App">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <!-- ===== DASHBOARD ===== -->
+            <section id="sec-dashboard">
+                <div class="admin-head">
+                    <div>
+                        <h1 id="dash-title">Dashboard</h1>
+                        <p id="dash-sub">Everything at a glance</p>
+                    </div>
+                </div>
+                <div class="stats" id="stats-row">
+                    <div class="stat">
+                        <div class="icon"><span class="material-symbols-outlined">apartment</span></div>
+                        <div class="num" id="stat-1">—</div>
+                        <div class="lbl" id="lbl-1">Properties</div>
+                    </div>
+                    <div class="stat">
+                        <div class="icon"><span class="material-symbols-outlined">verified</span></div>
+                        <div class="num" id="stat-2">—</div>
+                        <div class="lbl" id="lbl-2">Verified</div>
+                    </div>
+                    <div class="stat">
+                        <div class="icon"><span class="material-symbols-outlined">schedule</span></div>
+                        <div class="num" id="stat-3">—</div>
+                        <div class="lbl" id="lbl-3">Pending</div>
+                    </div>
+                    <div class="stat">
+                        <div class="icon"><span class="material-symbols-outlined">group</span></div>
+                        <div class="num" id="stat-4">—</div>
+                        <div class="lbl" id="lbl-4">Users</div>
+                    </div>
+                </div>
+
+                <div class="section-head" style="margin-bottom:14px;">
+                    <h2 id="recent-title">Recent listings</h2>
+                    <button class="btn btn-ghost btn-sm" onclick="showSection('properties')">Manage all</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Property</th><th>Type</th><th>Price</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="recent-table"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px;">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== PROPERTIES ===== -->
+            <section id="sec-properties" style="display:none;">
+                <div class="admin-head">
+                    <div>
+                        <h1 id="props-title">Properties</h1>
+                        <p id="props-sub">Add, edit and manage listings</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openPropertyModal()">
+                        <span class="material-symbols-outlined">add</span><span id="add-btn-text">Add property</span>
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <div class="searchbar">
+                        <span class="material-symbols-outlined">search</span>
+                        <input type="text" id="prop-search" placeholder="Search listings..."/>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Property</th><th>Type</th><th>BHK</th><th>Price</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="props-table"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:26px;">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== USERS ===== -->
+            <section id="sec-users" style="display:none;">
+                <div class="admin-head">
+                    <div>
+                        <h1>Users</h1>
+                        <p id="users-sub">Accounts on the platform</p>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="searchbar">
+                        <span class="material-symbols-outlined">search</span>
+                        <input type="text" id="user-search" placeholder="Search users..."/>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>User</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="users-table"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px;">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===== PROPERTY MODAL ===== -->
+    <div class="overlay" id="overlay" onclick="closePropertyModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h3 id="modal-title">List property</h3>
+            <p class="muted" id="modal-sub">Your listing goes to the admin for approval</p>
+
+                <div class="form-grid">
+                <div class="field">
+                    <label for="f-title">Title</label>
+                    <input class="input" id="f-title" placeholder="Spacious 3BHK in Baner" required/>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label for="f-price">Price (₹)</label>
+                        <input class="input" id="f-price" type="number" min="0" step="1" placeholder="8500000" required/>
+                    </div>
+                    <div class="field">
+                        <label for="f-type">Type</label>
+                        <select class="input" id="f-type" required>
+                            <option value="Rent">Rent</option>
+                            <option value="Buy">Buy</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label for="f-bhk">BHK / Type</label>
+                        <input class="input" id="f-bhk" placeholder="3 BHK, Plot, Villa"/>
+                    </div>
+                    <div class="field">
+                        <label for="f-location">Location</label>
+                        <input class="input" id="f-location" placeholder="City or locality" required/>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="f-desc">Description</label>
+                    <textarea class="input" id="f-desc" placeholder="Short description of the property"></textarea>
+                </div>
+                <div class="field">
+                    <label for="f-images">Photos</label>
+                    <div class="upload-row">
+                        <button class="btn btn-ghost btn-sm" type="button" id="upload-btn">
+                            <span class="material-symbols-outlined">add_photo_alternate</span> Upload photos
+                        </button>
+                        <input type="file" id="upload-input" accept="image/*" multiple style="display:none;"/>
+                    </div>
+                    <div class="upload-preview" id="upload-preview"></div>
+                    <textarea class="input" id="f-images" placeholder="Or paste image URLs, comma separated" style="min-height:64px;"></textarea>
+                </div>
+                <div class="field"><label for="f-owner-name">Owner name</label><input class="input" id="f-owner-name"/></div>
+                <div class="field"><label for="f-owner-email">Contact email</label><input class="input" id="f-owner-email" type="email"/></div>
+                <div class="field"><label for="f-owner-mobile">Contact phone</label><input class="input" id="f-owner-mobile" type="tel"/></div>
+                <label class="switch" id="sample-control"><input type="checkbox" id="f-sample"/><span class="track"></span><span>Sample listing — not available for enquiries</span></label>
+                <label class="switch">
+                    <input type="checkbox" id="f-verified"/>
+                    <span class="track"></span>
+                    <span>Mark as verified</span>
+                </label>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-ghost btn-sm" onclick="closePropertyModal()">Cancel</button>
+                <button class="btn btn-primary btn-sm" onclick="saveProperty()">Save listing</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="assets/js/pages/admin.js"></script>
+</body>
+</html>

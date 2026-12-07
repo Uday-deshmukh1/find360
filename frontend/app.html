@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <meta name="theme-color" content="#070c1a"/>
+    <title>Find 360</title>
+    <link rel="manifest" href="manifest.json"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="assets/css/style.css"/>
+    <script src="assets/vendor/supabase-js.js"></script>
+    <script src="assets/js/supabase-config.js?v=7"></script>
+    <script src="assets/js/helpers.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <button class="back-btn" id="back-btn" onclick="goBack()" style="display:none;">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </button>
+            <div class="brand">
+                <span class="dot"><span class="material-symbols-outlined">explore</span></span>
+                <span class="brand-text">Find 360</span>
+                <span class="premium-badge" id="premium-badge" onclick="openPremiumModal()">
+                    <span class="material-symbols-outlined">workspace_premium</span>
+                    <span class="premium-text">Premium</span>
+                </span>
+            </div>
+            <div class="topbar-actions">
+                <button class="theme-toggle" id="install-btn" onclick="installApp()" style="display:none;">
+                    <span class="material-symbols-outlined">install_mobile</span>
+                </button>
+                <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()">
+                    <span class="material-symbols-outlined" id="theme-icon">light_mode</span>
+                </button>
+                <a class="chip admin-chip" id="admin-pill" href="admin.html" style="display:none;">
+                    <span class="material-symbols-outlined">admin_panel_settings</span>
+                    <span class="admin-text">Admin</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="app">
+        <!-- ===== DISCOVER ===== -->
+        <section class="panel active" id="panel-discover">
+            <div class="filters-row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button class="chip active" id="type-rent" onclick="selectType('Rent')">Rent</button>
+                <button class="chip" id="type-buy" onclick="selectType('Buy')">Buy</button>
+            </div>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0">
+                <input class="input" id="property-search" placeholder="Search title or location" aria-label="Search properties" oninput="filterAndRender()" style="flex:2;min-width:200px"/>
+                <input class="input" id="max-price" type="number" min="0" placeholder="Maximum price (INR)" aria-label="Maximum price" oninput="filterAndRender()" style="flex:1;min-width:150px"/>
+            </div>
+            <div class="props" id="properties-list"></div>
+            <div class="empty" id="empty-state" style="display:none;">
+                <span class="material-symbols-outlined">search_off</span>
+                <p>No properties match this type.</p>
+            </div>
+        </section>
+
+        <!-- ===== FAVORITES ===== -->
+        <section class="panel" id="panel-favorites">
+            <div class="section-head">
+                <div>
+                    <h2>Favorites</h2>
+                    <p>Properties you've liked</p>
+                </div>
+            </div>
+            <div class="props" id="favorites-list"></div>
+            <div class="empty" id="empty-favs" style="display:none;">
+                <span class="material-symbols-outlined">favorite_border</span>
+                <p>Tap the heart on any property to save it here.</p>
+            </div>
+        </section>
+
+        <!-- ===== LIST PROPERTY ===== -->
+        <section class="panel" id="panel-list">
+            <div class="section-head">
+                <div>
+                    <h2>List Your Property</h2>
+                    <p>Fill all details to submit</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" onclick="switchTab('discover')">
+                    <span class="material-symbols-outlined">arrow_back</span>Back to Home
+                </button>
+            </div>
+
+            <form id="list-form" class="list-form" onsubmit="return false;">
+                <div class="field">
+                    <label>Property Type *</label>
+                    <div class="type-toggle">
+                        <button type="button" class="type-btn active" data-type="Rent" onclick="setListType('Rent')">Rent</button>
+                        <button type="button" class="type-btn" data-type="Buy" onclick="setListType('Buy')">For sale</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="list-title">Title *</label>
+                    <input class="input" id="list-title" placeholder="Room at near pr pote clg" required/>
+                </div>
+
+                <div class="field">
+                    <label for="list-price">Price (₹) *</label>
+                    <input class="input" id="list-price" type="number" min="0" step="1" placeholder="8500000" required/>
+                </div>
+
+                <div class="field">
+                    <label for="list-bhk">BHK / Type</label>
+                    <input class="input" id="list-bhk" placeholder="3 BHK, Plot, Villa"/>
+                </div>
+
+                <div class="field">
+                    <label for="list-location">Location *</label>
+                    <input class="input" id="list-location" placeholder="Near pr pote clg" required/>
+                </div>
+
+                <div class="field">
+                    <label for="list-desc">Description *</label>
+                    <textarea class="input" id="list-desc" placeholder="Short description of the property" required></textarea>
+                </div>
+
+                <div class="field">
+                    <label>Photos</label>
+                    <div class="upload-row">
+                        <button class="btn btn-ghost btn-sm" type="button" onclick="document.getElementById('list-upload').click()">
+                            <span class="material-symbols-outlined">add_photo_alternate</span> Upload photos
+                        </button>
+                        <input type="file" id="list-upload" accept="image/*" multiple style="display:none;" onchange="handleListUpload(this)"/>
+                    </div>
+                    <div class="upload-preview" id="list-upload-preview"></div>
+                    <textarea class="input" id="list-images" placeholder="Or paste image URLs, comma separated" style="min-height:64px;"></textarea>
+                </div>
+
+                <div class="form-divider"><span>Owner Details</span></div>
+
+                <div class="field">
+                    <label for="list-owner-name">Owner Name *</label>
+                    <input class="input" id="list-owner-name" placeholder="Full name" required/>
+                </div>
+
+                <div class="field">
+                    <label for="list-mobile">Mobile Number *</label>
+                    <div class="otp-row">
+                        <input class="input" id="list-mobile" type="tel" placeholder="+91___________" required/>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="list-email">Email *</label>
+                    <div class="otp-row">
+                        <input class="input" id="list-email" type="email" placeholder="you@example.com" required/>
+                    </div>
+                    <span class="otp-status">Uses your account email.</span>
+                </div>
+
+                <div class="field">
+                    <label for="list-alt-mobile">Alternate Number</label>
+                    <input class="input" id="list-alt-mobile" type="tel" placeholder="+91 9876543210"/>
+                </div>
+
+                <div class="field check-field">
+                    <label class="check-label">
+                        <input type="checkbox" id="list-agree" required/>
+                        <span>I confirm all details are correct and I agree to the terms *</span>
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost" onclick="switchTab('discover')">Back to Home</button>
+                    <button type="button" class="btn btn-primary" id="list-submit-btn" onclick="submitProperty()">Submit Property</button>
+                </div>
+            </form>
+
+            <div class="empty" id="list-success" style="display:none;">
+                <span class="material-symbols-outlined">check_circle</span>
+                <p>Your property has been submitted! It will appear after admin approval.</p>
+                <button class="btn btn-primary" onclick="resetListForm(); switchTab('discover');" style="margin-top:12px;">Back to Home</button>
+            </div>
+        </section>
+
+        <!-- ===== ACCOUNT ===== -->
+        <section class="panel" id="panel-account">
+            <div class="section-head">
+                <div>
+                    <h2>Account</h2>
+                    <p>Your profile</p>
+                </div>
+            </div>
+
+            <div class="account">
+                <div class="profile-card">
+                    <img class="avatar" id="profile-photo" src="" alt="" style="display:none;"/>
+                    <div class="avatar-ph" id="profile-placeholder"><span class="material-symbols-outlined">person</span></div>
+                    <div class="profile-info">
+                        <div class="profile-name" id="profile-name">Loading...</div>
+                        <div class="profile-email" id="profile-email"></div>
+                    </div>
+                </div>
+
+                <button class="menu-item" onclick="switchTab('list')">
+                    <span class="material-symbols-outlined">add_circle</span>
+                    List Your Property
+                </button>
+                <button class="menu-item" onclick="switchTab('favorites')">
+                    <span class="material-symbols-outlined">favorite</span>
+                    My Favorites
+                </button>
+                <button class="menu-item" onclick="connectGoogle()"><span class="material-symbols-outlined">link</span>Connect Google</button>
+                <button class="menu-item premium-menu"  id="premium-menu-btn" onclick="openPremiumModal()">
+                    <span class="material-symbols-outlined">workspace_premium</span>
+                    <span id="premium-menu-label">Upgrade to Premium</span>
+                </button>
+                <button class="menu-item" onclick="toggleTheme()">
+                    <span class="material-symbols-outlined" id="theme-icon-account">light_mode</span>
+                    <span id="theme-label">Light Theme</span>
+                </button>
+                <button class="menu-item" id="install-menu-btn" onclick="installApp()" style="display:none;">
+                    <span class="material-symbols-outlined">install_mobile</span>
+                    Add to Home Screen
+                </button>
+                <button class="menu-item danger" onclick="handleLogout()">
+                    <span class="material-symbols-outlined">logout</span>
+                    Sign out
+                </button>
+
+                <div class="account-videos" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <p style="color: #aab8cc; font-size: 13px; text-align: center; margin-bottom: 16px;">Watch how Find 360 works</p>
+                    <div style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 16px;">
+                        <div style="position: relative; width: 100%; padding-top: 56.25%;">
+                            <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" src="https://www.youtube.com/embed/XS7KutxOg6c?si=W6aOrC-j52eqxPg_&amp;start=3" title="Find 360 Demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    <div style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+                        <div style="position: relative; width: 100%; padding-top: 56.25%;">
+                            <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" src="https://www.youtube.com/embed/GCTjGriRABs?si=asRHbpQk9zhyNpj1" title="Find 360 Demo 2" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <nav class="tabbar">
+        <button class="tab active" data-tab="discover" onclick="switchTab('discover')">
+            <span class="material-symbols-outlined">search</span>Home
+        </button>
+        <button class="tab" data-tab="favorites" onclick="switchTab('favorites')">
+            <span class="material-symbols-outlined">favorite</span>Favorites
+        </button>
+        <button class="tab" data-tab="account" onclick="switchTab('account')">
+            <span class="material-symbols-outlined">person</span>Account
+        </button>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Premium Modal -->
+    <div class="modal-overlay" id="premium-modal" style="display:none;" onclick="if(event.target===this)closePremiumModal()">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closePremiumModal()"><span class="material-symbols-outlined">close</span></button>
+            <div class="modal-head">
+                <span class="material-symbols-outlined modal-head-icon">workspace_premium</span>
+                <h2>Upgrade to Premium</h2>
+                <p>Get full access to owner details and exclusive features</p>
+            </div>
+            <div class="plans-row">
+                <div class="plan-card" onclick="selectPlan('pro')">
+                    <div class="plan-icon pro"><span class="material-symbols-outlined">military_tech</span></div>
+                    <h3>Pro</h3>
+                    <div class="plan-price">₹199<span>/month</span></div>
+                    <ul>
+                        <li><span class="material-symbols-outlined">check_circle</span>View owner email</li>
+                        <li><span class="material-symbols-outlined">check_circle</span>5 property listings</li>
+                        <li><span class="material-symbols-outlined">check_circle</span>Basic support</li>
+                    </ul>
+                    <button class="plan-btn pro-btn">Select Pro</button>
+                </div>
+                <div class="plan-card popular" onclick="selectPlan('max')">
+                    <div class="plan-popular-tag">Most Popular</div>
+                    <div class="plan-icon max"><span class="material-symbols-outlined">emoji_events</span></div>
+                    <h3>Max</h3>
+                    <div class="plan-price">₹499<span>/month</span></div>
+                    <ul>
+                        <li><span class="material-symbols-outlined">check_circle</span>View owner email + mobile</li>
+                        <li><span class="material-symbols-outlined">check_circle</span>20 property listings</li>
+                        <li><span class="material-symbols-outlined">check_circle</span>Priority support</li>
+                        <li><span class="material-symbols-outlined">check_circle</span>Featured badge</li>
+                    </ul>
+                    <button class="plan-btn max-btn">Select Max</button>
+                </div>
+                <div class="plan-card" onclick="selectPlan('promax')">
+                    <div class="plan-icon promax"><span class="material-symbols-outlined">diamond</span></div>
+                    <h3>Pro Max</h3>
+                    <div class="plan-price">₹999<span>/month</span></div>
+                    <ul>
+                        <li><span class="material-symbols-outlined">check_circle</span>Unlimited owner access</li>
+                        <li><span class="material-symbols-outlined">check_circle</span>Unlimited listings</li>
+                        <li><span class="material-symbols-outlined">check_circle</span>24/7 premium support</li>
+                        <li><span class="material-symbols-outlined">check_circle</span>Top search ranking</li>
+                        <li><span class="material-symbols-outlined">check_circle</span>Analytics dashboard</li>
+                    </ul>
+                    <button class="plan-btn promax-btn">Select Pro Max</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/pages/app.js"></script>
+</body>
+</html>

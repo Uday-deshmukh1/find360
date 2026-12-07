@@ -1,0 +1,81 @@
+.detail-page { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .detail-carousel { position: relative; width: 100%; aspect-ratio: 16/10; border-radius: 16px; overflow: hidden; background: #141c30; margin-bottom: 24px; }
+        .detail-carousel .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s ease; }
+        .detail-carousel .slide.active { opacity: 1; }
+        .detail-carousel .dots { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+        .detail-carousel .dots .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.3); cursor: pointer; transition: 0.3s; }
+        .detail-carousel .dots .dot.active { background: #2dd4bf; border-color: #2dd4bf; transform: scale(1.2); }
+        .detail-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+        .detail-price { font-size: 28px; font-weight: 800; color: var(--primary); margin-bottom: 16px; }
+        .detail-desc { font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+        .detail-meta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+        .detail-meta span { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text); background: var(--card); padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); }
+        .detail-meta .material-symbols-outlined { font-size: 18px; color: var(--primary); }
+        .owner-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+        .owner-card h3 { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .owner-card h3 .material-symbols-outlined { color: var(--primary); }
+        .owner-field { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
+        .owner-field:last-child { border-bottom: none; }
+        .owner-label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+        .owner-value { font-size: 15px; font-weight: 500; color: var(--text); }
+        .masked-info { position: relative; }
+        .masked-info .lock-overlay { display: flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #1e40af, #3b82f6); color: #fff; font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 10px; cursor: pointer; border: none; transition: 0.2s; }
+        .masked-info .lock-overlay:hover { transform: scale(1.03); filter: brightness(1.1); }
+        .masked-info .lock-overlay .material-symbols-outlined { font-size: 16px; }
+        .masked-info .hidden-value { filter: blur(6px); user-select: none; pointer-events: none; color: var(--muted); }
+        .masked-info.revealed .hidden-value { filter: none; user-select: auto; pointer-events: auto; color: var(--text); }
+        .masked-info.revealed .lock-overlay { display: none; }
+        .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 20px; }
+        .back-link:hover { text-decoration: underline; }
+        .sub-banner { background: linear-gradient(135deg, #1e3a5f, #1e40af); border: 1px solid #3b82f6; border-radius: 12px; padding: 16px 20px; margin-top: 16px; text-align: center; }
+        .sub-banner p { color: #93c5fd; font-size: 13px; margin-bottom: 10px; }
+        .sub-banner .btn-sub { background: #3b82f6; color: #fff; border: none; padding: 10px 24px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .sub-banner .btn-sub:hover { background: #2563eb; }
+        .no-property { text-align: center; padding: 80px 20px; color: var(--muted); }
+        .no-property .material-symbols-outlined { font-size: 64px; margin-bottom: 12px; display: block; }
+
+        /* Payment Modal */
+        .pay-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px; animation: fadeIn 0.2s ease;
+        }
+        .pay-box {
+            background: #0f1626; border: 1px solid #222c44;
+            border-radius: 20px; width: 100%; max-width: 400px;
+            max-height: 90vh; overflow-y: auto; position: relative; padding: 28px;
+        }
+        .pay-close {
+            position: absolute; top: 14px; right: 14px;
+            background: rgba(255,255,255,0.06); border: 1px solid #222c44;
+            border-radius: 50%; width: 34px; height: 34px;
+            display: grid; place-items: center; cursor: pointer; color: #94a3b8;
+        }
+        .pay-close:hover { background: rgba(255,255,255,0.12); color: #fff; }
+        .pay-head { text-align: center; margin-bottom: 24px; }
+        .pay-head-icon { font-size: 44px; color: #14b8a6; display: block; margin-bottom: 8px; }
+        .pay-head h2 { font-size: 22px; font-weight: 700; color: #e2e8f0; margin-bottom: 4px; }
+        .pay-head p { font-size: 13px; color: #94a3b8; }
+        .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .pay-method {
+            background: rgba(255,255,255,0.03); border: 2px solid #222c44;
+            border-radius: 14px; padding: 20px 12px; text-align: center;
+            cursor: pointer; transition: 0.2s; color: #e2e8f0;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            font-size: 14px; font-weight: 600;
+        }
+        .pay-method:hover { border-color: #14b8a6; transform: translateY(-3px); background: rgba(20,184,166,0.06); }
+        .pay-logo-box { width: 52px; height: 52px; display: grid; place-items: center; }
+        .gw-loading { text-align: center; padding: 30px 0; }
+        .gw-spinner { width: 56px; height: 56px; border: 4px solid #222c44; border-top-color: #14b8a6; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 20px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .gw-loading h3 { font-size: 18px; font-weight: 700; color: #e2e8f0; margin-bottom: 6px; }
+        .gw-loading p { font-size: 13px; color: #94a3b8; }
+        .gw-success { text-align: center; padding: 30px 0; }
+        .gw-check .material-symbols-outlined { font-size: 64px; color: #22c55e; animation: popIn 0.4s ease; }
+        .gw-success h3 { font-size: 20px; font-weight: 700; color: #e2e8f0; margin: 12px 0 6px; }
+        .gw-success p { font-size: 14px; color: #94a3b8; margin-bottom: 20px; }
+        @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+        .pay-confirm-btn { width: 100%; padding: 14px; border-radius: 12px; border: none; background: linear-gradient(135deg, #14b8a6, #0d9488); color: #04211c; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .pay-confirm-btn:hover { filter: brightness(1.1); }

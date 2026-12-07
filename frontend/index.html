@@ -9,30 +9,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script>
-    tailwind.config = {
-        darkMode: "class",
-        theme: {
-            extend: {
-                colors: {
-                    "surface": "#0f131d", "surface-dim": "#0f131d", "surface-bright": "#353944",
-                    "surface-container-lowest": "#0a0e18", "surface-container-low": "#171b26",
-                    "surface-container": "#1c1f2a", "surface-container-high": "#262a35",
-                    "surface-container-highest": "#313540", "background": "#0f131d",
-                    "on-surface": "#dfe2f1", "on-surface-variant": "#9ba3b8",
-                    "primary": "#10b981", "primary-container": "#047857", "on-primary": "#002113",
-                    "secondary": "#ffb95f", "tertiary": "#68dba9", "outline-variant": "#2a3142"
-                },
-                fontFamily: { sans: ["Plus Jakarta Sans", "sans-serif"] }
-            }
-        }
-    };
-    </script>
-    <style>
-        body { background-color: #0f131d; color: #dfe2f1; font-family: 'Plus Jakarta Sans', sans-serif; }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-thumb { background: #262a35; border-radius: 4px; }
-    </style>
+    <script src="assets/js/pages/index-theme.js"></script>
+    <link rel="stylesheet" href="assets/css/pages/index.css"/>
 </head>
 <body class="bg-background text-on-surface antialiased selection:bg-primary selection:text-on-primary">
 
@@ -393,14 +371,6 @@
     </div>
 </div>
 
-<script>
-    function openWaitlistModal(service) {
-        document.getElementById('modalTitle').innerText = 'Get Launch Alert: ' + service;
-        document.getElementById('waitlistModal').classList.remove('hidden');
-    }
-    function closeWaitlistModal() {
-        document.getElementById('waitlistModal').classList.add('hidden');
-    }
-</script>
+<script src="assets/js/pages/index.js"></script>
 </body>
 </html>

@@ -1,89 +1,55 @@
 # Find360
 
-Property marketplace for Amaravati. Static frontend hosted on GitHub Pages, with
-[Supabase](https://supabase.com) providing the database, authentication and photo storage.
+Property marketplace for Amaravati. The frontend is hosted on GitHub Pages; Supabase provides PostgreSQL, authentication and photo storage.
 
-There is no application server. The browser talks to Supabase directly and every table is
-protected by Postgres Row Level Security.
+## Project structure
 
-## Run locally
+| Folder | Purpose |
+| --- | --- |
+| `frontend/` | Public HTML pages, web manifest, service worker and domain configuration |
+| `frontend/assets/css/` | Shared and page-specific styles |
+| `frontend/assets/js/` | Supabase configuration, helpers and page scripts |
+| `frontend/assets/vendor/` | Existing vendored Supabase browser client |
+| `frontend/assets/images/` | Branding images and icon |
+| `frontend/pic/` | Property photos; legacy URLs preserved for database records |
+| `backend/supabase/` | Database schema, RLS policies and optional seed SQL |
+| `scripts/` | Local server, build, validation and live connectivity checks |
+| `tests/` | Server, SQL and browser regression tests |
+| `docs/` | Setup and design documentation; historical report in archive |
+| `.github/workflows/` | Automated validation and GitHub Pages deployment |
+| `local/` | Ignored local research, old SQLite backups/uploads and legacy .env |
+| `dist/` | Generated public deployment output (ignored) |
 
-Node.js 20 or newer, then in this folder:
+There is no custom application server. The backend folder contains Supabase database setup. The development server serves only `frontend/`, preventing local credentials, backups and source documentation from being exposed.
 
-```powershell
+## Run and verify
+
+Use Node.js 22 or newer:
+
+```sh
+npm ci
 npm start
 ```
 
-Open http://localhost:3000. `serve.mjs` only serves static files — data, login and uploads
-all come from Supabase, so the same build works locally and in production.
+Open http://127.0.0.1:3000.
 
-## Supabase setup
-
-1. Create a project at https://supabase.com/dashboard.
-2. Open **SQL Editor**, paste the contents of `schema.sql`, run it.
-3. **Authentication → Sign In / Providers → Google** — enable it and paste the Google
-   OAuth client ID and secret.
-4. **Authentication → URL Configuration**
-   - Site URL: `https://find360site.xyz`
-   - Redirect URLs: `https://find360site.xyz/callback.html` and
-     `http://localhost:3000/callback.html`
-5. **Authentication → Emails** — turn **off** "Confirm email". Without an SMTP provider
-   configured, confirmation links are never delivered and every signup appears to hang.
-6. **Project Settings → API Keys** — copy the Project URL and the **publishable** key into
-   `supabase-config.js`. Never put a `sb_secret_…` key in a browser file: it bypasses RLS.
-
-### Google OAuth
-
-In Google Cloud Console → APIs & Services → Credentials, edit your Web application OAuth
-client and set the authorized redirect URI to:
-
-```
-https://<your-project-ref>.supabase.co/auth/v1/callback
+```sh
+npm run check
+npm test
+npx playwright install chromium
+npm run test:browser
+npm run build
+npm run check:live
 ```
 
-Supabase brokers every Google login, so that single URI covers both localhost and
-production. Add your own Gmail under **Audience → Test users** while the app is in testing
-mode, otherwise Google refuses the sign-in.
+Browser tests use controlled Supabase responses; live checks separately verify read-only access to the configured project. Real Google OAuth, email delivery, authenticated uploads and administrator operations require an account and a configured Supabase project.
 
-## Going live
+## Deployment
 
-Push to `main` and GitHub Pages rebuilds the site at https://find360site.xyz.
+Push to `main`. The Pages workflow checks JavaScript and assets, runs automated tests, builds `dist/`, and deploys only that folder. GitHub Settings > Pages must use **GitHub Actions**. Existing public HTML paths, OAuth callback paths, `/pic/` image URLs and the custom domain are preserved.
 
-```powershell
-git add -A
-git commit -m "Update site"
-git push
-```
+See [setup](docs/SETUP.md), [backend notes](backend/README.md), and [design](docs/DESIGN.md). The [archived project report](docs/archive/PROJECT_REPORT.md) describes an older architecture and is not the current setup guide.
 
-`.nojekyll` is committed so GitHub Pages serves `pic/` filenames containing spaces and
-parentheses unchanged.
+## Local files
 
-## Working flows
-
-- Email/password signup and login, Google OAuth, server-side sessions, account bans.
-- Create Rent/Buy listings with contact details and up to 12 JPEG/PNG/WebP images (5 MB each),
-  uploaded to the `property-photos` storage bucket.
-- Search title/location, filter by type and maximum price, inspect details, save favorites.
-- My listings is the management dashboard. Owners edit/delete their own listings; edits return
-  to pending review.
-- Administrators approve/reject listings, set verified badges, and manage user roles and bans.
-- The first account created becomes the administrator; afterwards use
-  `Authentication → Users` in the dashboard to change roles.
-
-## Data and backups
-
-Everything lives in Supabase: rows in Postgres, photos in Storage. Export from
-**Database → Backups**. `data/` in this repository is a leftover local SQLite copy kept only
-as a source for the one-shot `migrate-properties.sql`; it is not used by the running site.
-
-Supabase's free tier can pause a project that has been idle for a while — sign into the
-dashboard occasionally to keep it awake.
-
-## Security notes
-
-- RLS is enabled on `users`, `properties` and `likes`. Read `schema.sql` before changing
-  policies.
-- Approved listings expose the owner's contact details to visitors, matching the
-  zero-brokerage "call the owner directly" pitch.
-- The publishable key is public by design. The secret key must never appear in this
-  repository, in chat, or in any shipped file.
+The existing research images, SQLite files, uploads and legacy environment file are preserved under ignored `local/`. They are not runtime dependencies and are not deployed or committed. Never add secret keys to frontend configuration; the Supabase publishable key is public by design.
