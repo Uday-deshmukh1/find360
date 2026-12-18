@@ -80,7 +80,6 @@ function showToast(msg) {
     setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-// ===== GUARD =====
 document.addEventListener('DOMContentLoaded', async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) { window.location.href = 'index.html'; return; }
@@ -125,14 +124,12 @@ function applyRoleUI() {
     }
 }
 
-// ===== NAV =====
 function showSection(sec) {
     document.querySelectorAll('.admin-main > section').forEach(s => s.style.display = 'none');
     $('sec-' + sec).style.display = 'block';
     document.querySelectorAll('.navlink[data-sec]').forEach(n => n.classList.toggle('active', n.dataset.sec === sec));
 }
 
-// ===== DASHBOARD STATS =====
 async function loadStats() {
     if (role === 'admin') {
         const [props, verified, pending, users] = await Promise.all([
@@ -180,7 +177,6 @@ async function loadRecent() {
         </tr>`).join('');
 }
 
-// ===== PROPERTIES =====
 async function loadProperties() {
     let q = supabase.from('properties').select('*').order('created_at', { ascending: false });
     if (role !== 'admin') q = q.eq('owner_id', user.id);
@@ -320,7 +316,6 @@ async function deleteProperty(id) {
     await loadStats();
 }
 
-// ===== USERS =====
 async function loadUsers() {
     const { data, error } = await supabase.from('users').select('*').order('created_at', { ascending: false });
     if (error) {
@@ -406,14 +401,12 @@ async function deleteUser(id, name) {
     await loadStats();
 }
 
-// ===== SEARCH =====
 function setupSearches() {
     let d1, d2;
     $('prop-search').addEventListener('input', () => { clearTimeout(d1); d1 = setTimeout(renderProps, 200); });
     $('user-search').addEventListener('input', () => { clearTimeout(d2); d2 = setTimeout(renderUsers, 200); });
 }
 
-// ===== LOGOUT =====
 async function handleLogout() {
     await supabase.auth.signOut();
     window.location.href = 'index.html';

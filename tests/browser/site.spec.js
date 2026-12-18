@@ -3,7 +3,7 @@ const property={id:'11111111-1111-1111-1111-111111111111',title:'Regression Test
 async function setup(page,{signedIn=false,role='user'}={}) {
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- // Tests isolate application logic from third-party CDN/iframe availability.
+
  await page.route('**/*',route=>{
   const url=new URL(route.request().url());
   if(url.hostname==='127.0.0.1')return route.continue();

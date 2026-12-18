@@ -44,7 +44,7 @@
     </header>
 
     <main class="app">
-        <!-- ===== DISCOVER ===== -->
+
         <section class="panel active" id="panel-discover">
             <div class="filters-row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <button class="chip active" id="type-rent" onclick="selectType('Rent')">Rent</button>
@@ -62,7 +62,6 @@
             </div>
         </section>
 
-        <!-- ===== FAVORITES ===== -->
         <section class="panel" id="panel-favorites">
             <div class="section-head">
                 <div>
@@ -77,7 +76,6 @@
             </div>
         </section>
 
-        <!-- ===== LIST PROPERTY ===== -->
         <section class="panel" id="panel-list">
             <div class="section-head">
                 <div>
@@ -182,7 +180,6 @@
             </div>
         </section>
 
-        <!-- ===== ACCOUNT ===== -->
         <section class="panel" id="panel-account">
             <div class="section-head">
                 <div>
@@ -258,7 +255,6 @@
 
     <div class="toast" id="toast"></div>
 
-    <!-- Premium Modal -->
     <div class="modal-overlay" id="premium-modal" style="display:none;" onclick="if(event.target===this)closePremiumModal()">
         <div class="modal-box">
             <button class="modal-close" onclick="closePremiumModal()"><span class="material-symbols-outlined">close</span></button>
