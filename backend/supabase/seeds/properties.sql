@@ -1,6 +1,6 @@
--- One-shot migration: local SQLite demo listings -> Supabase
--- Run in Supabase SQL Editor AFTER schema.sql and AFTER your first account exists.
--- Safe to re-run: existing ids are skipped.
+
+
+
 
 insert into public.properties
   (id,title,price,location,property_type,bhk,description,image_urls,amenities,
@@ -25,5 +25,5 @@ values
   ('ca8c0564-db3b-45f2-8bd7-7d7ad380d073','Farmhouse with Agricultural Land',4500000,'Mangalagiri, Amaravati','Buy','Farmhouse','2 acre farmhouse with 2BHK constructed house in Mangalagiri. Bore well, drip irrigation, coconut and banana plantation. 15 min from Amaravati, perfect weekend retreat or investment.',ARRAY['/pic/buy/g1.jpg','/pic/buy/g2.jpg']::text[],ARRAY[]::text[],(select id from public.users where role = 'admin' order by created_at limit 1),'Suresh Babu','suresh.babu@email.com','+91 9876598765','',false,true,'approved','2026-11-26T13:18:58.270Z')
 on conflict (id) do nothing;
 
--- Show what landed:
+
 select status, count(*) as n from public.properties group by status order by status;

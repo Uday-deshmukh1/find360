@@ -1,7 +1,7 @@
--- Find360 - Supabase schema (free tier)
--- Run this whole file in Supabase > SQL Editor. Safe to re-run.
 
--- ===== 1. TABLES =====
+
+
+
 
 create table if not exists public.users (
     id uuid primary key references auth.users(id) on delete cascade,
@@ -55,7 +55,7 @@ create table if not exists public.likes (
     unique (user_id, property_id)
 );
 
--- ===== 2. INDEXES =====
+
 
 create index if not exists idx_properties_location on public.properties(location);
 create index if not exists idx_properties_price on public.properties(price);
@@ -64,7 +64,7 @@ create index if not exists idx_properties_status on public.properties(status);
 create index if not exists idx_likes_user on public.likes(user_id);
 create index if not exists idx_likes_property on public.likes(property_id);
 
--- ===== 3. HELPERS (SECURITY DEFINER so RLS never blocks them) =====
+
 
 create or replace function public.is_admin()
 returns boolean language sql security definer stable as $$
@@ -78,8 +78,8 @@ returns boolean language sql security definer stable as $$
     select coalesce((select banned from public.users where id = auth.uid()), false);
 $$;
 
--- Supabase writes auth.users, never public.users. This trigger creates the
--- profile row and decides the role. First account becomes administrator.
+
+
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer as $$
 declare
@@ -116,13 +116,13 @@ create trigger trg_new_user_role
 after insert on auth.users
 for each row execute function public.handle_new_user();
 
--- ===== 4. ROW LEVEL SECURITY =====
+
 
 alter table public.users enable row level security;
 alter table public.properties enable row level security;
 alter table public.likes enable row level security;
 
--- USERS
+
 drop policy if exists "Users can view own profile" on public.users;
 create policy "Users can view own profile" on public.users
     for select using (auth.uid() = id or public.is_admin());
@@ -139,8 +139,8 @@ drop policy if exists "Only admins can delete users" on public.users;
 create policy "Only admins can delete users" on public.users
     for delete using (public.is_admin());
 
--- PROPERTIES
--- Everyone sees approved listings; owners see their own; admins see everything.
+
+
 drop policy if exists "Anyone can view properties" on public.properties;
 drop policy if exists "Anyone can view approved properties" on public.properties;
 create policy "Anyone can view approved properties" on public.properties
@@ -165,7 +165,7 @@ create policy "Owners can delete their properties" on public.properties
         public.is_admin() or (auth.uid() = owner_id and not public.is_banned())
     );
 
--- LIKES
+
 drop policy if exists "Users can view own likes" on public.likes;
 create policy "Users can view own likes" on public.likes
     for select using (auth.uid() = user_id or public.is_admin());
@@ -178,7 +178,7 @@ drop policy if exists "Users can remove likes" on public.likes;
 create policy "Users can remove likes" on public.likes
     for delete using (auth.uid() = user_id);
 
--- ===== 5. STORAGE (property photos) =====
+
 
 insert into storage.buckets (id, name, public)
 values ('property-photos', 'property-photos', true)

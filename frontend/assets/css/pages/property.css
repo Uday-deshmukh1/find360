@@ -33,8 +33,6 @@
         .sub-banner .btn-sub:hover { background: #2563eb; }
         .no-property { text-align: center; padding: 80px 20px; color: var(--muted); }
         .no-property .material-symbols-outlined { font-size: 64px; margin-bottom: 12px; display: block; }
-
-        /* Payment Modal */
         .pay-overlay {
             position: fixed; inset: 0; z-index: 9999;
             background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);

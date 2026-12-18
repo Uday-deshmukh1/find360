@@ -48,7 +48,6 @@ function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// ===== INIT =====
 document.addEventListener('DOMContentLoaded', async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) { window.location.href = 'index.html'; return; }
@@ -80,7 +79,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-// ===== PROFILE =====
 function loadProfile() {
     const photo = user.user_metadata?.avatar_url || user.user_metadata?.picture || '';
     const name = user.user_metadata?.full_name || user.user_metadata?.name || 'User';
@@ -97,7 +95,6 @@ function loadProfile() {
     }
 }
 
-// ===== TAB SWITCHING =====
 let prevTab = 'discover';
 function switchTab(tab) {
     prevTab = document.querySelector('.panel.active')?.id.replace('panel-', '') || 'discover';
@@ -116,7 +113,6 @@ function goBack() {
     }
 }
 
-// ===== TYPE FILTER =====
 function selectType(type) {
     activeType = activeType === type ? null : type;
     document.querySelectorAll('.filters-row .chip').forEach(c => c.classList.remove('active'));
@@ -133,8 +129,6 @@ function clearFilters() {
     filterAndRender();
 }
 
-// ===== SEARCH =====
-
 function filterAndRender() {
     let list = [...allProperties];
     if (activeType) list = list.filter(p => p.property_type === activeType);
@@ -146,7 +140,6 @@ function filterAndRender() {
     $('empty-state').style.display = list.length ? 'none' : 'flex';
 }
 
-// ===== PROPERTIES =====
 async function loadProperties() {
     let dbProps = [];
     try {
@@ -238,7 +231,6 @@ function startCarousels(container) {
     });
 }
 
-// ===== LIKES =====
 async function loadLikes() {
     if (!user) return;
     const { data } = await supabase
@@ -273,7 +265,6 @@ function renderFavorites() {
     $('empty-favs').style.display = favs.length ? 'none' : 'flex';
 }
 
-// ===== LIST PROPERTY =====
 function setListType(type) {
     listType = type;
     document.querySelectorAll('.type-btn').forEach(b => {
@@ -378,13 +369,12 @@ async function connectGoogle() {
     const result = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: new URL('callback.html', window.location.href).href } });
     if (result.error) showToast(result.error.message);
 }
-// ===== LOGOUT =====
+
 async function handleLogout() {
     await supabase.auth.signOut();
     window.location.href = 'index.html';
 }
 
-// ===== TOAST =====
 function showToast(msg) {
     const t = $('toast');
     t.textContent = msg;
@@ -392,7 +382,6 @@ function showToast(msg) {
     setTimeout(() => t.classList.remove('show'), 2000);
 }
 
-// ===== THEME =====
 function toggleTheme() {
     const current = document.documentElement.getAttribute('data-theme');
     const next = current === 'light' ? 'dark' : 'light';
@@ -415,7 +404,6 @@ function updateThemeIcon(theme) {
     updateThemeIcon(saved);
 })();
 
-// ===== DOWNLOAD LOGO =====
 function downloadLogo() {
     const link = document.createElement('a');
     link.href = 'assets/images/icon.svg';
@@ -426,7 +414,6 @@ function downloadLogo() {
     showToast('Logo downloaded!');
 }
 
-// ===== ADD TO HOME SCREEN =====
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();

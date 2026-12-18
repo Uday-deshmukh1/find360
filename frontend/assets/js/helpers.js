@@ -1,4 +1,4 @@
-// Shared browser helpers. Data access and auth come from supabase-js + RLS.
+
 const PHOTO_BUCKET = 'property-photos';
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
